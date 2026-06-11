@@ -125,6 +125,7 @@ Plans:
 
 - Keep this phase primarily focused on assistant demo controls, response components, and any assistant-specific context/rendering work.
 - Do not absorb general Help/About portfolio polish into this phase unless a tiny slice is required for assistant context.
+- Use research only for current CopilotKit runtime/tool-rendering APIs. Do not broaden product scope. [Docs](https://docs.copilotkit.ai/)
 
 Plans:
 
