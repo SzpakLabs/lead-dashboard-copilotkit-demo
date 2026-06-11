@@ -19,7 +19,7 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-06-08)
 
 **Core value:** Show a realistic lead qualification workflow where messy inquiries become actionable sales operations data under human control.
-**Current focus:** Phase 4 is complete; the next decision is whether to plan Phase 5 assistant demo controls while preserving the recorded Phase 4 UAT polish follow-ups as later portfolio scope.
+**Current focus:** Phase 5 is planned as a narrow assistant follow-on: server-enforced preset guardrails, route-aware opener UI, compact read-only response components, and verification that the public demo assistant stays controlled and honest.
 
 ## Current Status
 
@@ -59,4 +59,4 @@ Phase 4 UAT also recorded non-blocking future-scope follow-ups. The main deferre
 
 ## Next Command
 
-`$gsd-discuss-phase 5`
+`$gsd-execute-phase 5`
