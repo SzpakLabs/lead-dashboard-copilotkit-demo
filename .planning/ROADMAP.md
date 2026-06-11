@@ -116,10 +116,10 @@ Plans:
 
 ### Phase 5: Assistant Demo Controls And Response Components
 
-**Goal:** [To be planned]
-**Requirements**: TBD
+**Goal:** Make the optional assistant safer and more useful in the public demo through server-enforced preset guardrails, route-aware entry controls, and compact read-only response components.
+**Requirements**: ACCESS-03, SAFE-02, SAFE-03, SAFE-04
 **Depends on:** Phase 4
-**Plans:** 0 plans
+**Plans:** 3 plans
 
 **Notes:**
 
@@ -127,9 +127,19 @@ Plans:
 - Do not absorb general Help/About portfolio polish into this phase unless a tiny slice is required for assistant context.
 - Use research only for current CopilotKit runtime/tool-rendering APIs. Do not broaden product scope. [Docs](https://docs.copilotkit.ai/)
 
+**Success Criteria:**
+
+1. Public-demo preset-only mode can be enforced on the server before model calls.
+2. The assistant opens with route-aware scope context, a featured preset, and compact grouped prompt chips on Console, Calendar, Settings, and Lead detail.
+3. Lead, calendar, and summary responses render through a small explicit component set with readable fallback behavior.
+4. Public assistant metadata and fallback copy are env-driven and fail safely when values are missing.
+5. Verification records both visible UI behavior and hidden server-side rejection behavior for invalid preset, route, or entity requests.
+
 Plans:
 
-- [ ] TBD (candidate follow-on if assistant demo controls or response UI exceed Phase 4 scope)
+- [ ] 05-01 - Enforce assistant demo guardrails and centralize presets
+- [ ] 05-02 - Build route-aware assistant controls and compact response components
+- [ ] 05-03 - Verify assistant demo safety and update planning state
 
 ### Phase 6: Portfolio Surface Polish And Business Storytelling
 
