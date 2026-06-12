@@ -1,13 +1,27 @@
 "use client";
 
 import {
+  useMemo,
+  useState,
+  type ComponentProps,
+  type FormEvent,
+  type ReactNode
+} from "react";
+import {
+  CopilotChatMessageView,
   CopilotPopup,
-  useHumanInTheLoop,
+  CopilotChatInput,
+  CopilotChatSuggestionView,
+  CopilotChatUserMessage,
+  useConfigureSuggestions,
+  type CopilotChatInputProps,
+  type CopilotChatSuggestionViewProps,
+  type CopilotChatUserMessageProps,
   useDefaultRenderTool,
+  useHumanInTheLoop,
   useRenderTool
 } from "@copilotkit/react-core/v2";
 import {
-  AlertTriangle,
   BarChart3,
   CalendarDays,
   Check,
@@ -19,6 +33,22 @@ import {
   X
 } from "lucide-react";
 import { z } from "zod";
+import { AssistantCalendarList } from "@/components/assistant/assistant-calendar-card";
+import {
+  AssistantLeadCard,
+  AssistantLeadList
+} from "@/components/assistant/assistant-lead-card";
+import { AssistantOpener } from "@/components/assistant/assistant-opener";
+import {
+  AssistantSummaryCard,
+  buildLeadReportSummary,
+  buildRevenueForecastSummary
+} from "@/components/assistant/assistant-summary-card";
+import {
+  getAssistantVisibleScope,
+  type AssistantPageContext
+} from "@/components/assistant/assistant-route-context";
+import { Button } from "@/components/ui/button";
 import {
   changeLeadStatusToolInputSchema,
   checkAvailabilityInputSchema,
@@ -28,32 +58,118 @@ import {
   getLeadReportInputSchema,
   getRevenueForecastInputSchema,
   listCalendarItemsInputSchema,
-  type AssistantCalendarItem,
-  type AssistantLeadCard,
   type AssistantMutationResult,
   type CheckAvailabilityResult,
   type FindLeadsResult,
   type LeadReport,
   type ListCalendarItemsResult,
-  openLeadInputSchema,
   type OpenLeadResult,
   type RevenueForecast,
+  openLeadInputSchema,
   updateLeadFieldsInputSchema
 } from "@/lib/assistant/lead-tool-schemas";
-import { getLeadStatusColorClassName } from "@/lib/domain/leads/status";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import {
+  demoAssistantInputCopy,
+  getDemoPresetById,
+  getDemoPresetSuggestions,
+  getFeaturedDemoPreset,
+  getPresetCapabilitySentence,
+  parseDemoPresetTransportMessage,
+  type DemoPresetSuggestion
+} from "@/lib/assistant/demo-presets";
 
 type ToolStatus = "inProgress" | "executing" | "complete";
 
-const currencyFormatter = new Intl.NumberFormat("en-US", {
-  currency: "USD",
-  maximumFractionDigits: 0,
-  style: "currency"
-});
+type AssistantPanelProps = {
+  activeSection: string;
+  pageContext?: AssistantPageContext;
+};
 
-export function AssistantPanel() {
+export function AssistantPanel({
+  activeSection,
+  pageContext = {}
+}: AssistantPanelProps) {
+  const visibleScope = useMemo(
+    () => getAssistantVisibleScope(activeSection, pageContext),
+    [activeSection, pageContext]
+  );
+  const presetOnly =
+    process.env.NEXT_PUBLIC_DEMO_ASSISTANT_PRESET_ONLY === "true" ||
+    process.env.NEXT_PUBLIC_DEMO_ASSISTANT_PRESET_ONLY === "1";
+  const suggestions = useMemo(
+    () =>
+      getDemoPresetSuggestions({
+        surface: visibleScope.surface,
+        leadId: visibleScope.leadId
+      }),
+    [visibleScope.leadId, visibleScope.surface]
+  );
+  const featuredPreset = useMemo(() => {
+    const featured = getFeaturedDemoPreset(visibleScope.surface);
+
+    return (
+      suggestions.find((suggestion) => suggestion.id === featured?.id) ?? null
+    );
+  }, [suggestions, visibleScope.surface]);
+  const inputSlot = useMemo(
+    () =>
+      Object.assign(
+        function AssistantInputSlot(props: CopilotChatInputProps) {
+          return <AssistantInput {...props} presetOnly={presetOnly} />;
+        },
+        CopilotChatInput
+      ),
+    [presetOnly]
+  );
+  const suggestionViewSlot = useMemo(
+    () =>
+      Object.assign(
+        function AssistantSuggestionViewSlot(
+          props: CopilotChatSuggestionViewProps
+        ) {
+          return (
+            <AssistantSuggestions
+              {...props}
+              featuredPreset={featuredPreset}
+              presetOnly={presetOnly}
+              scopeLabel={visibleScope.label}
+              subtitle={getPresetCapabilitySentence(visibleScope.surface)}
+            />
+          );
+        },
+        CopilotChatSuggestionView
+      ),
+    [featuredPreset, presetOnly, visibleScope.label, visibleScope.surface]
+  );
+  const messageViewSlot = useMemo(
+    () =>
+      Object.assign(
+        function AssistantMessageViewSlot(
+          props: ComponentProps<typeof CopilotChatMessageView>
+        ) {
+          return (
+            <CopilotChatMessageView
+              {...props}
+              userMessage={PresetAwareUserMessageSlot}
+            />
+          );
+        },
+        CopilotChatMessageView
+      ),
+    []
+  );
+
   useDefaultRenderTool();
+  useConfigureSuggestions(
+    {
+      available: "before-first-message",
+      suggestions: suggestions.map((suggestion) => ({
+        message: suggestion.message,
+        title: suggestion.title
+      }))
+    },
+    [suggestions]
+  );
 
   useRenderTool(
     {
@@ -214,19 +330,172 @@ export function AssistantPanel() {
     <CopilotPopup
       agentId="default"
       attachments={{ enabled: false }}
+      className="ops-copilot-popup"
+      clickOutsideToClose
       defaultOpen={false}
+      height={640}
+      input={inputSlot}
+      messageView={messageViewSlot}
+      suggestionView={suggestionViewSlot}
+      welcomeScreen={({ input, suggestionView }) => (
+        <div className="ops-copilot-welcome">
+          <div className="ops-copilot-welcome-body">{suggestionView}</div>
+          <div className="ops-copilot-welcome-input">{input}</div>
+        </div>
+      )}
+      width={420}
       labels={{
-        modalHeaderTitle: "Lead assistant",
-        chatToggleOpenLabel: "Open lead assistant",
+        chatInputPlaceholder: presetOnly
+          ? demoAssistantInputCopy
+          : "Ask about leads, reports, or follow-ups...",
         chatToggleCloseLabel: "Close lead assistant",
-        chatInputPlaceholder: "Ask about leads, reports, or follow-ups...",
+        chatToggleOpenLabel: "Open lead assistant",
+        modalHeaderTitle: "Lead assistant",
         welcomeMessageText:
-          "Ask for lead search, reports, forecasts, calendar checks, or previewed edits.",
-        chatDisclaimerText: "Assistant edits require your confirmation."
+          "Use the route-aware prompts to inspect leads, schedules, reports, or previewed edits."
       }}
     />
   );
 }
+
+function AssistantSuggestions({
+  featuredPreset,
+  onSelectSuggestion,
+  presetOnly,
+  scopeLabel,
+  subtitle,
+  suggestions
+}: CopilotChatSuggestionViewProps & {
+  featuredPreset: ReturnType<typeof getDemoPresetSuggestions>[number] | null;
+  presetOnly: boolean;
+  scopeLabel: string;
+  subtitle: string;
+}) {
+  const presetSuggestions: DemoPresetSuggestion[] = suggestions
+    .map((suggestion) => {
+      const token = parseDemoPresetTransportMessage(suggestion.message);
+      const preset = token ? getDemoPresetById(token.presetId) : null;
+
+      if (!token || !preset) {
+        return null;
+      }
+
+      return {
+        id: preset.id,
+        group: preset.group,
+        message: suggestion.message,
+        title: suggestion.title
+      };
+    })
+    .filter(
+      (suggestion): suggestion is DemoPresetSuggestion => suggestion !== null
+    );
+
+  return (
+    <AssistantOpener
+      featuredPreset={featuredPreset}
+      inputNote={presetOnly ? demoAssistantInputCopy : undefined}
+      onPresetClick={(message) => {
+        const index = suggestions.findIndex(
+          (suggestion) => suggestion.message === message
+        );
+        const suggestion = index >= 0 ? suggestions[index] : null;
+
+        if (suggestion) {
+          onSelectSuggestion?.(suggestion, index);
+        }
+      }}
+      presetOnly={presetOnly}
+      scopeLabel={scopeLabel}
+      subtitle={subtitle}
+      suggestions={presetSuggestions}
+    />
+  );
+}
+
+function AssistantInput({
+  isRunning,
+  onAddFile,
+  onStop,
+  onSubmitMessage,
+  presetOnly
+}: CopilotChatInputProps & { presetOnly: boolean }) {
+  const [localValue, setLocalValue] = useState("");
+
+  if (presetOnly) {
+    return (
+      <div className="px-1 pb-1 pt-2 text-xs text-muted-foreground">
+        {demoAssistantInputCopy}
+      </div>
+    );
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const nextValue = localValue.trim();
+
+    if (!nextValue) {
+      return;
+    }
+
+    await onSubmitMessage?.(nextValue);
+    setLocalValue("");
+  }
+
+  return (
+    <form className="space-y-2" onSubmit={handleSubmit}>
+      <textarea
+        className="min-h-24 w-full rounded-xl border border-border/70 bg-background px-3 py-2 text-sm outline-none transition focus:border-foreground/30"
+        disabled={isRunning}
+        onChange={(event) => setLocalValue(event.target.value)}
+        placeholder="Ask about leads, reports, or follow-ups..."
+        value={localValue}
+      />
+      <div className="flex items-center justify-end gap-2">
+        {onAddFile ? (
+          <Button onClick={onAddFile} size="sm" type="button" variant="outline">
+            Attach
+          </Button>
+        ) : null}
+        {isRunning && onStop ? (
+          <Button onClick={onStop} size="sm" type="button" variant="outline">
+            Stop
+          </Button>
+        ) : null}
+        <Button disabled={isRunning || localValue.trim().length === 0} size="sm">
+          Send
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function PresetAwareUserMessage({ message }: CopilotChatUserMessageProps) {
+  const content =
+    typeof message?.content === "string"
+      ? message.content
+      : Array.isArray(message?.content)
+        ? message.content.join("")
+        : "";
+  const presetToken = parseDemoPresetTransportMessage(content);
+  const title = presetToken
+    ? (getDemoPresetById(presetToken.presetId)?.title ?? "Suggested prompt")
+    : content;
+
+  return (
+    <div className="flex justify-end">
+      <div className="max-w-[85%] rounded-2xl bg-foreground px-3 py-2 text-sm text-background">
+        {title}
+      </div>
+    </div>
+  );
+}
+
+const PresetAwareUserMessageSlot = Object.assign(
+  PresetAwareUserMessage,
+  CopilotChatUserMessage
+);
 
 function FindLeadsCard({
   status,
@@ -244,15 +513,7 @@ function FindLeadsCard({
       icon={<Search className="size-4" />}
       title={`Found ${result.count} lead${result.count === 1 ? "" : "s"}`}
     >
-      <div className="space-y-2">
-        {result.leads.length > 0 ? (
-          result.leads.map((lead) => (
-            <LeadResultItem key={lead.id} lead={lead} />
-          ))
-        ) : (
-          <p className="text-sm text-muted-foreground">No matching leads.</p>
-        )}
-      </div>
+      <AssistantLeadList emptyText="No matching leads." leads={result.leads} />
     </ToolShell>
   );
 }
@@ -275,13 +536,7 @@ function OpenLeadCard({
 
   return (
     <ToolShell icon={<ExternalLink className="size-4" />} title="Lead ready">
-      <LeadResultItem lead={result.lead} />
-      <div className="mt-3 space-y-2 text-xs text-muted-foreground">
-        {result.lead.problemSummary ? (
-          <p>{result.lead.problemSummary}</p>
-        ) : null}
-        {result.lead.nextStep ? <p>Next: {result.lead.nextStep}</p> : null}
-      </div>
+      <AssistantLeadCard lead={result.lead} />
     </ToolShell>
   );
 }
@@ -307,17 +562,10 @@ function CalendarItemsCard({
       icon={<CalendarDays className="size-4" />}
       title={`${result.count} calendar item${result.count === 1 ? "" : "s"}`}
     >
-      <div className="space-y-2">
-        {result.items.length > 0 ? (
-          result.items.map((item) => (
-            <CalendarResultItem key={item.id} item={item} />
-          ))
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            No lead-related calendar items in this range.
-          </p>
-        )}
-      </div>
+      <AssistantCalendarList
+        emptyText="No lead-related calendar items in this range."
+        items={result.items}
+      />
     </ToolShell>
   );
 }
@@ -343,20 +591,27 @@ function AvailabilityCard({
       icon={<Clock className="size-4" />}
       title={result.available ? "Slot looks free" : "Slot is not free"}
     >
-      <p className="text-sm text-muted-foreground">
-        {new Date(result.startsAt).toLocaleString()} -{" "}
-        {new Date(result.endsAt).toLocaleTimeString()} ({result.timezone})
-      </p>
-      {result.outsideWorkingHours ? (
-        <p className="mt-2 text-sm text-muted-foreground">
-          Outside provided working hours.
-        </p>
-      ) : null}
-      {result.conflicts.length > 0 ? (
-        <div className="mt-3 space-y-2">
-          {result.conflicts.map((item) => (
-            <CalendarResultItem key={item.id} item={item} />
-          ))}
+      <AssistantSummaryCard
+        icon={result.available ? "report" : "warning"}
+        notes={[
+          `${new Date(result.startsAt).toLocaleString()} - ${new Date(
+            result.endsAt
+          ).toLocaleTimeString()} (${result.timezone})`,
+          result.limitation,
+          ...(result.outsideWorkingHours
+            ? ["Outside the provided working hours."]
+            : [])
+        ]}
+        title={
+          result.available ? "Availability check" : "Availability conflict"
+        }
+      />
+      {!result.available ? (
+        <div className="mt-3">
+          <AssistantCalendarList
+            emptyText="No conflicting items."
+            items={result.conflicts}
+          />
         </div>
       ) : null}
     </ToolShell>
@@ -382,25 +637,9 @@ function LeadReportCard({
   return (
     <ToolShell
       icon={<BarChart3 className="size-4" />}
-      title={`Report: ${formatPeriod(result.period.startsAt, result.period.endsAt)}`}
+      title="Lead report ready"
     >
-      <p className="mb-3 text-xs text-muted-foreground">
-        {result.answerPrefix}. {result.limitation}
-      </p>
-      <div className="grid grid-cols-2 gap-2">
-        <MetricCell label="Lead volume" value={result.totals.leadVolume} />
-        <MetricCell label="Scheduled" value={result.totals.scheduledWork} />
-        <MetricCell label="Completed" value={result.totals.completedWork} />
-        <MetricCell label="Overdue" value={result.totals.overdueFollowUps} />
-      </div>
-      <BucketBars title="Status mix" buckets={result.statusBuckets} />
-      <BucketBars title="Source mix" buckets={result.sourceBuckets} />
-      <ReportLeadList
-        title="Notable leads"
-        leads={result.notableLeads}
-        emptyText="No notable leads in this period."
-      />
-      <BottleneckList bottlenecks={result.bottlenecks} />
+      <AssistantSummaryCard {...buildLeadReportSummary(result)} />
     </ToolShell>
   );
 }
@@ -422,35 +661,8 @@ function RevenueForecastCard({
   }
 
   return (
-    <ToolShell
-      icon={<TrendingUp className="size-4" />}
-      title={`Forecast: ${formatPeriod(result.period.startsAt, result.period.endsAt)}`}
-    >
-      <p className="mb-3 text-xs text-muted-foreground">
-        {result.answerPrefix}. {result.limitation}
-      </p>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-        <MetricCell
-          label="Confirmed"
-          value={formatCurrency(result.confirmedValue)}
-        />
-        <MetricCell
-          label="Weighted pipeline"
-          value={formatCurrency(result.weightedPipelineValue)}
-        />
-        <MetricCell
-          label="Optimistic"
-          value={formatCurrency(result.optimisticPipelineValue)}
-        />
-      </div>
-      <ForecastLeadList assumptions={result.leadAssumptions} />
-      {result.missingDataNotes.length > 0 ? (
-        <div className="mt-3 space-y-1 text-xs text-muted-foreground">
-          {result.missingDataNotes.map((note) => (
-            <p key={note}>{note}</p>
-          ))}
-        </div>
-      ) : null}
+    <ToolShell icon={<TrendingUp className="size-4" />} title="Forecast ready">
+      <AssistantSummaryCard {...buildRevenueForecastSummary(result)} />
     </ToolShell>
   );
 }
@@ -487,34 +699,6 @@ function MutationCard({
   );
 }
 
-function LeadResultItem({ lead }: { lead: AssistantLeadCard }) {
-  return (
-    <a className="ops-copilot-result-item block rounded-md p-3" href={lead.url}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="truncate text-sm font-medium">{lead.title}</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {lead.contactName}
-            {lead.company ? `, ${lead.company}` : ""}
-          </p>
-        </div>
-        <span
-          className={cn(
-            "shrink-0 rounded-md px-2 py-1 text-xs font-medium",
-            getLeadStatusColorClassName(lead.status) ?? "ops-status-badge"
-          )}
-        >
-          {lead.statusLabel}
-        </span>
-      </div>
-      <div className="mt-3 grid gap-1 text-xs text-muted-foreground">
-        {lead.projectType ? <span>Project: {lead.projectType}</span> : null}
-        {lead.timeline ? <span>Timeline: {lead.timeline}</span> : null}
-      </div>
-    </a>
-  );
-}
-
 function ChangeList({
   changes
 }: {
@@ -545,213 +729,14 @@ function ChangeList({
   );
 }
 
-function formatFieldLabel(field: string) {
-  return field
-    .replace(/([A-Z])/g, " $1")
-    .replace(/^./, (char) => char.toUpperCase());
-}
-
-function CalendarResultItem({ item }: { item: AssistantCalendarItem }) {
-  return (
-    <a className="ops-copilot-result-item block rounded-md p-3" href={item.url}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="truncate text-sm font-medium">{item.title}</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {new Date(item.startsAt).toLocaleString()} · {item.contactName}
-            {item.company ? `, ${item.company}` : ""}
-          </p>
-        </div>
-        <span
-          className={cn(
-            "shrink-0 rounded-md px-2 py-1 text-xs font-medium",
-            getLeadStatusColorClassName(item.status) ?? "ops-status-badge"
-          )}
-        >
-          {item.statusLabel}
-        </span>
-      </div>
-      {item.note ? (
-        <p className="mt-2 text-xs text-muted-foreground">{item.note}</p>
-      ) : null}
-    </a>
-  );
-}
-
-function MetricCell({
-  label,
-  value
-}: {
-  label: string;
-  value: number | string;
-}) {
-  return (
-    <div className="ops-copilot-result-item rounded-md p-2">
-      <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
-        {label}
-      </p>
-      <p className="mt-1 text-base font-semibold">{value}</p>
-    </div>
-  );
-}
-
-function BucketBars({
-  buckets,
-  title
-}: {
-  buckets: LeadReport["statusBuckets"];
-  title: string;
-}) {
-  const maxCount = Math.max(1, ...buckets.map((bucket) => bucket.count));
-
-  if (buckets.length === 0) {
-    return null;
-  }
-
-  return (
-    <div className="mt-4">
-      <p className="mb-2 text-xs font-medium">{title}</p>
-      <div className="space-y-2">
-        {buckets.slice(0, 5).map((bucket) => (
-          <div key={bucket.key} className="space-y-1">
-            <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="truncate">{bucket.label}</span>
-              <span className="text-muted-foreground">
-                {bucket.count} · {bucket.percentage}%
-              </span>
-            </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
-              <div
-                className="h-full rounded-full bg-emerald-500"
-                style={{
-                  width: `${Math.max(8, (bucket.count / maxCount) * 100)}%`
-                }}
-              />
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function ReportLeadList({
-  emptyText,
-  leads,
-  title
-}: {
-  emptyText: string;
-  leads: LeadReport["notableLeads"];
-  title: string;
-}) {
-  return (
-    <div className="mt-4">
-      <p className="mb-2 text-xs font-medium">{title}</p>
-      <div className="space-y-2">
-        {leads.length > 0 ? (
-          leads.slice(0, 4).map((lead) => (
-            <a
-              key={lead.id}
-              className="ops-copilot-result-item block rounded-md p-2"
-              href={lead.url}
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium">{lead.title}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {lead.contactName}
-                    {lead.company ? `, ${lead.company}` : ""}
-                  </p>
-                </div>
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  {lead.statusLabel}
-                </span>
-              </div>
-              <p className="mt-2 text-xs text-muted-foreground">
-                {lead.reason}
-              </p>
-            </a>
-          ))
-        ) : (
-          <p className="text-xs text-muted-foreground">{emptyText}</p>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function ForecastLeadList({
-  assumptions
-}: {
-  assumptions: RevenueForecast["leadAssumptions"];
-}) {
-  if (assumptions.length === 0) {
-    return (
-      <p className="mt-3 text-sm text-muted-foreground">
-        No forecastable leads in this period.
-      </p>
-    );
-  }
-
-  return (
-    <div className="mt-4 space-y-2">
-      {assumptions.slice(0, 5).map((lead) => (
-        <a
-          key={lead.id}
-          className="ops-copilot-result-item block rounded-md p-2"
-          href={lead.url}
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium">{lead.title}</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {lead.statusLabel} · {lead.contactName}
-              </p>
-            </div>
-            <div className="shrink-0 text-right text-xs">
-              <p className="font-semibold">
-                {formatCurrency(lead.estimatedValue)}
-              </p>
-              <p className="text-muted-foreground">
-                {Math.round(lead.statusWeight * lead.confidenceWeight * 100)}%
-              </p>
-            </div>
-          </div>
-          {lead.notes.length > 0 ? (
-            <p className="mt-2 text-xs text-muted-foreground">
-              {lead.notes.join(" · ")}
-            </p>
-          ) : null}
-        </a>
-      ))}
-    </div>
-  );
-}
-
-function BottleneckList({ bottlenecks }: { bottlenecks: string[] }) {
-  return (
-    <div className="mt-4 space-y-2">
-      {bottlenecks.map((bottleneck) => (
-        <div
-          key={bottleneck}
-          className="flex gap-2 text-xs text-muted-foreground"
-        >
-          <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
-          <span>{bottleneck}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 function ToolShell({
+  children,
   icon,
-  title,
-  children
+  title
 }: {
-  icon: React.ReactNode;
+  children?: ReactNode;
+  icon: ReactNode;
   title: string;
-  children?: React.ReactNode;
 }) {
   return (
     <div className="ops-copilot-tool-card rounded-md p-3">
@@ -764,14 +749,10 @@ function ToolShell({
   );
 }
 
-function formatPeriod(startsAt: string, endsAt: string) {
-  return `${new Date(startsAt).toLocaleDateString()} - ${new Date(
-    endsAt
-  ).toLocaleDateString()}`;
-}
-
-function formatCurrency(value: number) {
-  return currencyFormatter.format(value);
+function formatFieldLabel(field: string) {
+  return field
+    .replace(/([A-Z])/g, " $1")
+    .replace(/^./, (char) => char.toUpperCase());
 }
 
 function parseToolResult<T>(result: unknown): T | null {
