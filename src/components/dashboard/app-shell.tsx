@@ -80,7 +80,10 @@ export function AppShell({
             activeSection={activeSection}
             pageContext={assistantContext}
           />
-          <AssistantPanel />
+          <AssistantPanel
+            activeSection={activeSection}
+            pageContext={assistantContext}
+          />
         </>
       ) : null}
 
