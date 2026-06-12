@@ -12,7 +12,7 @@
 | 2     | 3/3                                                | Complete                                        | 2026-06-08                                      |
 | 3     | Portfolio Packaging And Deployment                 | ACCESS-02, ACCESS-03, PACK-01, PACK-02, PACK-04 | Demo is documented, checked, and ready to share |
 | 4     | Workspace Settings, Help, And Release Metadata     | SET-01, SET-02, SET-03, SET-04, SET-05          | 2026-06-10                                      |
-| 5     | Assistant Demo Controls And Response Components    | TBD                                             | Keep assistant follow-on work out of Phase 4    |
+| 5     | Assistant Demo Controls And Response Components    | ACCESS-03, SAFE-02, SAFE-03, SAFE-04            | 2026-06-11                                      |
 | 6     | Portfolio Surface Polish And Business Storytelling | TBD                                             | Preserve non-blocking Phase 4 polish follow-ups |
 
 ## Phases
@@ -137,9 +137,9 @@ Plans:
 
 Plans:
 
-- [ ] 05-01 - Enforce assistant demo guardrails and centralize presets
-- [ ] 05-02 - Build route-aware assistant controls and compact response components
-- [ ] 05-03 - Verify assistant demo safety and update planning state
+- [x] 05-01 - Enforce assistant demo guardrails and centralize presets
+- [x] 05-02 - Build route-aware assistant controls and compact response components
+- [x] 05-03 - Verify assistant demo safety and update planning state
 
 ### Phase 6: Portfolio Surface Polish And Business Storytelling
 

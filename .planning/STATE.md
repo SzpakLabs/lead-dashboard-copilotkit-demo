@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: active
-last_updated: "2026-06-11T09:15:00.000Z"
+last_updated: "2026-06-11T20:50:00.000Z"
 progress:
   total_phases: 6
-  completed_phases: 4
-  total_plans: 12
-  completed_plans: 12
-  percent: 100
+  completed_phases: 5
+  total_plans: 15
+  completed_plans: 15
+  percent: 83
 ---
 
 # State
@@ -19,7 +19,7 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-06-08)
 
 **Core value:** Show a realistic lead qualification workflow where messy inquiries become actionable sales operations data under human control.
-**Current focus:** Phase 5 is planned as a narrow assistant follow-on: server-enforced preset guardrails, route-aware opener UI, compact read-only response components, and verification that the public demo assistant stays controlled and honest.
+**Current focus:** Phase 6 is now the next optional follow-on: portfolio-surface polish and business storytelling for Help/About/settings-adjacent surfaces. Phase 5 assistant guardrails and route-aware controls are complete.
 
 ## Current Status
 
@@ -30,6 +30,8 @@ Phase 3 execution and its packaging follow-up are complete. The public demo is l
 Phase 4 execution is complete. `/settings` now acts as a lightweight workspace hub with browser-local demo preferences, editable source labels, read-only help/about sections, and recorded verification evidence for persistence and copy honesty.
 
 Phase 4 UAT also recorded non-blocking future-scope follow-ups. The main deferred items are: making Help and About more visually polished and business-readable as portfolio surfaces, and optionally allowing safe browser-local workspace preferences such as workspace name, demo label, timezone, or follow-up defaults to visibly influence other app surfaces without introducing production-admin behavior or database persistence.
+
+Phase 5 execution is complete. The assistant now uses a centralized preset catalog, server-enforced preset-only guardrails when configured, route-aware popup opener copy, and compact read-only lead/calendar/summary components. Verification evidence is recorded in `.planning/phases/05-assistant-demo-controls-and-response-components/05-VERIFICATION.md`.
 
 ## Active Roadmap
 
@@ -55,8 +57,8 @@ Phase 4 UAT also recorded non-blocking future-scope follow-ups. The main deferre
 - Do not start deferred integration specs without explicit user confirmation.
 - Preserve the existing Next.js, Drizzle, PostgreSQL, and CopilotKit architecture.
 - Keep the manual public-write-access review follow-up explicit until it is actually verified.
-- Do not mix Help/About portfolio polish into Phase 5 unless a tiny slice is required for assistant context; keep that work routed to candidate Phase 6 by default.
+- Keep Help/About portfolio polish and broader portfolio storytelling routed to candidate Phase 6 unless the user explicitly re-scopes the work.
 
 ## Next Command
 
-`$gsd-execute-phase 5`
+`$gsd-discuss-phase 6`
