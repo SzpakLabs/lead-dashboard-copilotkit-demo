@@ -1,5 +1,4 @@
-const liveDemoUrl = "https://lead-dashboard-rosy.vercel.app/";
-const repoUrl = "https://github.com/SzpakLabs/lead-dashboard-copilotkit-demo";
+import { getAssistantPublicMetadata } from "@/lib/assistant/config";
 
 const changelogItems = [
   "Phase 4 turns /settings into a single workspace hub with browser-local demo preferences, sources, help, and about sections.",
@@ -7,16 +6,17 @@ const changelogItems = [
   "Release metadata and portfolio links are visible in-product instead of living only in repo docs."
 ] as const;
 
-const metadataItems = [
-  ["Live demo", liveDemoUrl],
-  ["Repository", repoUrl],
-  ["Release label", "v0.1.0 portfolio demo"],
-  ["Release context", "June 10, 2026"],
-  ["Developer", "Artem Litvinko"],
-  ["Studio", "SzpakLabs"]
-] as const;
-
 export function SettingsAboutPanel() {
+  const metadata = getAssistantPublicMetadata();
+  const metadataItems = [
+    ["Live demo", metadata.liveDemoUrl],
+    ["Repository", metadata.repositoryUrl],
+    ["Release label", metadata.releaseLabel],
+    ["Release context", metadata.releaseContext],
+    ["Developer", metadata.developerName],
+    ["Studio", metadata.studioName]
+  ].filter((item): item is [string, string] => Boolean(item[1]));
+
   return (
     <div className="settings-editor-stack">
       <div className="settings-callout settings-copy-block">
@@ -32,18 +32,25 @@ export function SettingsAboutPanel() {
         <article className="settings-faq-card">
           <strong>Overview</strong>
           <ul className="settings-detail-list">
-            {metadataItems.map(([label, value]) => (
-              <li key={label}>
-                <span>{label}</span>
-                {value.startsWith("https://") ? (
-                  <a href={value} rel="noreferrer" target="_blank">
-                    {value}
-                  </a>
-                ) : (
-                  <strong>{value}</strong>
-                )}
+            {metadataItems.length > 0 ? (
+              metadataItems.map(([label, value]) => (
+                <li key={label}>
+                  <span>{label}</span>
+                  {value.startsWith("https://") ? (
+                    <a href={value} rel="noreferrer" target="_blank">
+                      {value}
+                    </a>
+                  ) : (
+                    <strong>{value}</strong>
+                  )}
+                </li>
+              ))
+            ) : (
+              <li>
+                <span>Public metadata</span>
+                <strong>Not configured</strong>
               </li>
-            ))}
+            )}
           </ul>
         </article>
 
