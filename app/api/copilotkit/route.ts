@@ -4,7 +4,12 @@ import {
   createCopilotRuntimeHandler
 } from "@copilotkit/runtime/v2";
 import { NextResponse } from "next/server";
-import { getAssistantRuntimeReadiness } from "@/lib/assistant/config";
+import {
+  getAssistantRuntimeReadiness,
+  getDemoAssistantServerPresetOnly
+} from "@/lib/assistant/config";
+import { applyDemoPresetGuardrails } from "@/lib/assistant/demo-guardrails";
+import { getCopilotRuntimeInfo } from "@/lib/assistant/runtime-info";
 import { assistantTools } from "@/lib/assistant/tools/leads";
 
 export const runtime = "nodejs";
@@ -14,6 +19,12 @@ type CopilotHandler = (request: Request) => Response | Promise<Response>;
 let handler: CopilotHandler | null = null;
 
 export async function POST(request: Request) {
+  const payload = await request.clone().json().catch(() => null);
+
+  if (payload && typeof payload === "object" && payload.method === "info") {
+    return NextResponse.json(getCopilotRuntimeInfo());
+  }
+
   const readiness = getAssistantRuntimeReadiness();
 
   if (!readiness.enabled) {
@@ -29,7 +40,15 @@ export async function POST(request: Request) {
     );
   }
 
-  return getHandler(readiness)(request);
+  const resolution = await applyDemoPresetGuardrails(request, {
+    presetOnly: getDemoAssistantServerPresetOnly()
+  });
+
+  if (resolution.kind === "block") {
+    return resolution.response;
+  }
+
+  return getHandler(readiness)(resolution.request);
 }
 
 function getHandler(
