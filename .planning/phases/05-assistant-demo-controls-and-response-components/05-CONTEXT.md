@@ -127,6 +127,7 @@ This phase does not rewrite the assistant architecture, add a docked assistant w
 </decisions>
 
 <canonical_refs>
+
 ## Canonical References
 
 **Downstream agents MUST read these before planning or implementing.**
@@ -167,6 +168,7 @@ This phase does not rewrite the assistant architecture, add a docked assistant w
 </canonical_refs>
 
 <code_context>
+
 ## Existing Code Insights
 
 ### Reusable Assets

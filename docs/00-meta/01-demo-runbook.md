@@ -56,7 +56,8 @@ Assistant-off behavior is the default safe path. Assistant entry points stay hid
 ## Assistant States
 
 - Disabled: `LEAD_ASSISTANT_ENABLED=false` or no provider key. The app should still run cleanly on `/`, `/calendar`, and `/settings` without assistant entry points.
-- Configured: `LEAD_ASSISTANT_ENABLED=true` plus a valid provider key. Assistant surfaces should appear and support read-only reports or forecasts along with preview-first mutations.
+- Preset-only public demo mode: `LEAD_ASSISTANT_ENABLED=true` plus a valid provider key, with `DEMO_ASSISTANT_PRESET_ONLY=true` and `NEXT_PUBLIC_DEMO_ASSISTANT_PRESET_ONLY=true`. The popup shows route-aware suggested prompts, free text is disabled in the UI, and invalid direct assistant requests are short-circuited with a canned fallback before model calls.
+- Configured free-text mode: `LEAD_ASSISTANT_ENABLED=true` plus a valid provider key, with preset-only flags left unset or `false`. Assistant surfaces should appear and support read-only reports or forecasts along with preview-first mutations.
 
 ## Public Smoke Check
 
@@ -101,5 +102,6 @@ For the demo, `New intake` opens a manual, source-labeled intake flow titled `Cr
 - Paste a Test-safe inbound request and create a draft lead.
 - Confirm the app shows a clear enough non-broken post-submit result.
 - Decide whether the demo is assistant-off or assistant-configured before presenting.
+- If the assistant is in preset-only public demo mode, say that the prompt chips are intentional guardrails for a public share build rather than production abuse prevention.
 - If assistant-off, state that reports and forecasts are optional surfaces and the core workflow does not depend on them.
 - Use the local development reset commands only when you need to reproduce or reseed the app locally.

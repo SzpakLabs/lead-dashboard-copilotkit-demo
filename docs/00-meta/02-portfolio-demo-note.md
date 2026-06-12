@@ -18,7 +18,7 @@ This demo shows how an AI-assisted lead operations workspace can turn messy inbo
 
 - Console: the `/` route is the main story, with queue health, filtering, lead previews, and next-step context in one workspace.
 - Calendar: `/calendar` proves the workflow extends into scheduled work and follow-up timing.
-- Reports and forecasts: the optional assistant can generate read-only summaries and near-period pipeline views when configured.
+- Reports and forecasts: the optional assistant can run in a preset-only public demo mode or a fuller configured mode, but both stay secondary to the intake-to-review workflow.
 - Settings and sources: the demo supports workspace-level custom fields and source management instead of hard-coded lead metadata.
 - Settings hub: `/settings` now combines browser-local workspace defaults, editable sources, and read-only help/about context without pretending to be a production admin console.
 
@@ -41,6 +41,7 @@ This demo shows how an AI-assisted lead operations workspace can turn messy inbo
 - Keep the story anchored to intake-to-review, not feature count.
 - Describe `New intake` as manual or source-labeled intake, not as completed external channel integration.
 - Treat calendar, reports, and assistant behavior as supporting proof points.
+- If the assistant is shown in the public share build, describe the preset chips as demo guardrails rather than as a production security system.
 - If the assistant is disabled, say so directly and keep the demo focused on the core workflow.
 - Use demo-safe names such as `Sofia Test` or `Carlos Test` in any added examples.
 - Follow-up improvement: make the post-submit transition more obvious with a clearer `Draft created`, `Review now`, or direct-open moment.
