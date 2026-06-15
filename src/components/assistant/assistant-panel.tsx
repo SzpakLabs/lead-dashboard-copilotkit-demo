@@ -13,11 +13,13 @@ import {
   CopilotChatInput,
   CopilotChatSuggestionView,
   CopilotChatUserMessage,
+  UseAgentUpdate,
   useConfigureSuggestions,
   type CopilotChatInputProps,
   type CopilotChatSuggestionViewProps,
-  type CopilotChatUserMessageProps,
   useDefaultRenderTool,
+  useAgent,
+  useCopilotKit,
   useHumanInTheLoop,
   useRenderTool
 } from "@copilotkit/react-core/v2";
@@ -93,6 +95,9 @@ export function AssistantPanel({
     () => getAssistantVisibleScope(activeSection, pageContext),
     [activeSection, pageContext]
   );
+  const [pendingPresetMessage, setPendingPresetMessage] = useState<
+    string | null
+  >(null);
   const presetOnly =
     process.env.NEXT_PUBLIC_DEMO_ASSISTANT_PRESET_ONLY === "true" ||
     process.env.NEXT_PUBLIC_DEMO_ASSISTANT_PRESET_ONLY === "1";
@@ -113,49 +118,51 @@ export function AssistantPanel({
   }, [suggestions, visibleScope.surface]);
   const inputSlot = useMemo(
     () =>
-      Object.assign(
-        function AssistantInputSlot(props: CopilotChatInputProps) {
-          return <AssistantInput {...props} presetOnly={presetOnly} />;
-        },
-        CopilotChatInput
-      ),
+      Object.assign(function AssistantInputSlot(props: CopilotChatInputProps) {
+        return <AssistantInput {...props} presetOnly={presetOnly} />;
+      }, CopilotChatInput),
     [presetOnly]
   );
   const suggestionViewSlot = useMemo(
     () =>
-      Object.assign(
-        function AssistantSuggestionViewSlot(
-          props: CopilotChatSuggestionViewProps
-        ) {
-          return (
-            <AssistantSuggestions
-              {...props}
-              featuredPreset={featuredPreset}
-              presetOnly={presetOnly}
-              scopeLabel={visibleScope.label}
-              subtitle={getPresetCapabilitySentence(visibleScope.surface)}
-            />
-          );
-        },
-        CopilotChatSuggestionView
-      ),
-    [featuredPreset, presetOnly, visibleScope.label, visibleScope.surface]
+      Object.assign(function AssistantSuggestionViewSlot(
+        props: CopilotChatSuggestionViewProps
+      ) {
+        return (
+          <AssistantSuggestions
+            {...props}
+            featuredPreset={featuredPreset}
+            onPresetPendingChange={setPendingPresetMessage}
+            pendingPresetMessage={pendingPresetMessage}
+            presetOnly={presetOnly}
+            scopeLabel={visibleScope.label}
+            subtitle={getPresetCapabilitySentence(visibleScope.surface)}
+          />
+        );
+      }, CopilotChatSuggestionView),
+    [
+      featuredPreset,
+      pendingPresetMessage,
+      presetOnly,
+      visibleScope.label,
+      visibleScope.surface
+    ]
   );
   const messageViewSlot = useMemo(
     () =>
-      Object.assign(
-        function AssistantMessageViewSlot(
-          props: ComponentProps<typeof CopilotChatMessageView>
-        ) {
-          return (
-            <CopilotChatMessageView
-              {...props}
-              userMessage={PresetAwareUserMessageSlot}
-            />
-          );
-        },
-        CopilotChatMessageView
-      ),
+      Object.assign(function AssistantMessageViewSlot(
+        props: ComponentProps<typeof CopilotChatMessageView>
+      ) {
+        return (
+          <CopilotChatMessageView
+            {...props}
+            userMessage={{
+              className: "cpk:pt-4",
+              messageRenderer: PresetAwareUserMessageRenderer
+            }}
+          />
+        );
+      }, CopilotChatMessageView),
     []
   );
 
@@ -360,17 +367,26 @@ export function AssistantPanel({
 
 function AssistantSuggestions({
   featuredPreset,
-  onSelectSuggestion,
+  onPresetPendingChange,
+  pendingPresetMessage,
   presetOnly,
   scopeLabel,
   subtitle,
   suggestions
 }: CopilotChatSuggestionViewProps & {
   featuredPreset: ReturnType<typeof getDemoPresetSuggestions>[number] | null;
+  onPresetPendingChange: (message: string | null) => void;
+  pendingPresetMessage: string | null;
   presetOnly: boolean;
   scopeLabel: string;
   subtitle: string;
 }) {
+  const { copilotkit } = useCopilotKit();
+  const { agent } = useAgent({
+    agentId: "default",
+    updates: [UseAgentUpdate.OnRunStatusChanged]
+  });
+  const isLoading = Boolean(agent?.isRunning);
   const presetSuggestions: DemoPresetSuggestion[] = suggestions
     .map((suggestion) => {
       const token = parseDemoPresetTransportMessage(suggestion.message);
@@ -390,20 +406,33 @@ function AssistantSuggestions({
     .filter(
       (suggestion): suggestion is DemoPresetSuggestion => suggestion !== null
     );
+  const pendingTitle =
+    pendingPresetMessage === null
+      ? null
+      : (presetSuggestions.find(
+          (suggestion) => suggestion.message === pendingPresetMessage
+        )?.title ?? "Suggested prompt");
 
   return (
     <AssistantOpener
       featuredPreset={featuredPreset}
-      inputNote={presetOnly ? demoAssistantInputCopy : undefined}
+      isLoading={isLoading}
+      pendingMessage={pendingPresetMessage}
+      pendingTitle={pendingTitle}
       onPresetClick={(message) => {
-        const index = suggestions.findIndex(
-          (suggestion) => suggestion.message === message
-        );
-        const suggestion = index >= 0 ? suggestions[index] : null;
-
-        if (suggestion) {
-          onSelectSuggestion?.(suggestion, index);
+        if (pendingPresetMessage || isLoading) {
+          return;
         }
+
+        onPresetPendingChange(message);
+        agent?.addMessage({
+          content: message,
+          id: crypto.randomUUID(),
+          role: "user"
+        });
+        void copilotkit.runAgent({ agent }).finally(() => {
+          onPresetPendingChange(null);
+        });
       }}
       presetOnly={presetOnly}
       scopeLabel={scopeLabel}
@@ -424,8 +453,13 @@ function AssistantInput({
 
   if (presetOnly) {
     return (
-      <div className="px-1 pb-1 pt-2 text-xs text-muted-foreground">
-        {demoAssistantInputCopy}
+      <div className="rounded-2xl border border-border/60 bg-muted/40 px-3 py-2">
+        <p className="text-xs font-medium text-foreground/85">
+          {isRunning ? "Assistant is responding..." : "Preset-only demo mode"}
+        </p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          {demoAssistantInputCopy}
+        </p>
       </div>
     );
   }
@@ -463,7 +497,10 @@ function AssistantInput({
             Stop
           </Button>
         ) : null}
-        <Button disabled={isRunning || localValue.trim().length === 0} size="sm">
+        <Button
+          disabled={isRunning || localValue.trim().length === 0}
+          size="sm"
+        >
           Send
         </Button>
       </div>
@@ -471,31 +508,21 @@ function AssistantInput({
   );
 }
 
-function PresetAwareUserMessage({ message }: CopilotChatUserMessageProps) {
-  const content =
-    typeof message?.content === "string"
-      ? message.content
-      : Array.isArray(message?.content)
-        ? message.content.join("")
-        : "";
-  const presetToken = parseDemoPresetTransportMessage(content);
+function PresetAwareUserMessageRenderer({
+  content
+}: ComponentProps<typeof CopilotChatUserMessage.MessageRenderer>) {
+  const value = typeof content === "string" ? content : "";
+  const presetToken = parseDemoPresetTransportMessage(value);
   const title = presetToken
     ? (getDemoPresetById(presetToken.presetId)?.title ?? "Suggested prompt")
-    : content;
+    : value;
 
   return (
-    <div className="flex justify-end">
-      <div className="max-w-[85%] rounded-2xl bg-foreground px-3 py-2 text-sm text-background">
-        {title}
-      </div>
+    <div className="inline-flex max-w-[85%] rounded-2xl bg-foreground px-3 py-2 text-sm text-background">
+      {title}
     </div>
   );
 }
-
-const PresetAwareUserMessageSlot = Object.assign(
-  PresetAwareUserMessage,
-  CopilotChatUserMessage
-);
 
 function FindLeadsCard({
   status,
