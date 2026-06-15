@@ -42,7 +42,6 @@ export function getAssistantRuntimeReadiness(): AssistantRuntimeReadiness {
   const apiKey =
     getAssistantEnvironmentValue("COPILOTKIT_PROVIDER_API_KEY") ||
     getAssistantEnvironmentValue(providerKeyName);
-
   if (!isAssistantExplicitlyEnabled()) {
     return {
       enabled: false,
@@ -73,7 +72,7 @@ export function getAssistantRuntimeReadiness(): AssistantRuntimeReadiness {
 }
 
 export function isAssistantRuntimeConfigured() {
-  return getAssistantRuntimeReadiness().enabled;
+  return getAssistantRuntimeReadiness().enabled
 }
 
 export function getDemoAssistantClientPresetOnly() {
