@@ -169,7 +169,7 @@ export function AssistantPanel({
   useDefaultRenderTool();
   useConfigureSuggestions(
     {
-      available: "before-first-message",
+      available: "always",
       suggestions: suggestions.map((suggestion) => ({
         message: suggestion.message,
         title: suggestion.title

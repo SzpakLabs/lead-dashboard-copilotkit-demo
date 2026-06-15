@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: active
-last_updated: "2026-06-11T20:50:00.000Z"
+last_updated: "2026-06-15T20:50:00.000Z"
 progress:
   total_phases: 6
   completed_phases: 5
@@ -31,7 +31,7 @@ Phase 4 execution is complete. `/settings` now acts as a lightweight workspace h
 
 Phase 4 UAT also recorded non-blocking future-scope follow-ups. The main deferred items are: making Help and About more visually polished and business-readable as portfolio surfaces, and optionally allowing safe browser-local workspace preferences such as workspace name, demo label, timezone, or follow-up defaults to visibly influence other app surfaces without introducing production-admin behavior or database persistence.
 
-Phase 5 execution is complete. The assistant now uses a centralized preset catalog, server-enforced preset-only guardrails when configured, route-aware popup opener copy, and compact read-only lead/calendar/summary components. Verification evidence is recorded in `.planning/phases/05-assistant-demo-controls-and-response-components/05-VERIFICATION.md`.
+Phase 5 execution and UAT are complete. The assistant now uses a centralized preset catalog, server-enforced preset-only guardrails when configured, route-aware popup opener copy, and compact read-only lead/calendar/summary components. Suggestion chips persist after responses (`available: "always"`). Verification evidence is recorded in `.planning/phases/05-assistant-demo-controls-and-response-components/05-VERIFICATION.md`. UAT recorded in `.planning/phases/05-assistant-demo-controls-and-response-components/05-UAT.md` (5/5 pass).
 
 ## Active Roadmap
 
