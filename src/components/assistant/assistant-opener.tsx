@@ -2,14 +2,15 @@
 
 import { Sparkles } from "lucide-react";
 import {
-  demoAssistantInputCopy,
   demoAssistantIntroCopy,
   type DemoPresetSuggestion
 } from "@/lib/assistant/demo-presets";
 
 export function AssistantOpener({
   featuredPreset,
-  inputNote,
+  isLoading,
+  pendingMessage,
+  pendingTitle,
   presetOnly,
   scopeLabel,
   subtitle,
@@ -17,7 +18,9 @@ export function AssistantOpener({
   onPresetClick
 }: {
   featuredPreset: DemoPresetSuggestion | null;
-  inputNote?: string;
+  isLoading: boolean;
+  pendingMessage: string | null;
+  pendingTitle: string | null;
   presetOnly: boolean;
   scopeLabel: string;
   subtitle: string;
@@ -25,6 +28,8 @@ export function AssistantOpener({
   onPresetClick: (message: string) => void;
 }) {
   const groupedSuggestions = groupSuggestions(suggestions);
+  const hasPending = pendingMessage !== null;
+  const featuredPending = featuredPreset?.message === pendingMessage;
 
   return (
     <section className="space-y-3 rounded-xl border border-border/60 bg-background/70 p-3">
@@ -40,6 +45,21 @@ export function AssistantOpener({
         ) : null}
       </div>
 
+      {pendingTitle ? (
+        <div className="space-y-2 rounded-xl border border-border/60 bg-background/85 p-3">
+          <div className="flex justify-end">
+            <div className="max-w-[88%] rounded-2xl bg-foreground px-3 py-2 text-sm text-background">
+              {pendingTitle}
+            </div>
+          </div>
+          <div className="rounded-2xl border border-border/60 bg-muted/45 px-3 py-2 text-sm text-muted-foreground">
+            {isLoading
+              ? "Assistant is preparing a response..."
+              : "Waiting for the assistant response..."}
+          </div>
+        </div>
+      ) : null}
+
       {featuredPreset ? (
         <div className="rounded-xl border border-border/60 bg-background/80 p-3">
           <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground">
@@ -47,11 +67,12 @@ export function AssistantOpener({
           </p>
           <button
             className="mt-2 inline-flex items-center gap-2 rounded-full border border-border/70 bg-background px-3 py-2 text-sm font-medium text-foreground transition hover:border-foreground/30"
+            disabled={hasPending || isLoading}
             onClick={() => onPresetClick(featuredPreset.message)}
             type="button"
           >
             <Sparkles className="size-4" />
-            {featuredPreset.title}
+            {featuredPending ? "Running..." : featuredPreset.title}
           </button>
         </div>
       ) : null}
@@ -67,23 +88,20 @@ export function AssistantOpener({
                 {groupSuggestions.map((suggestion) => (
                   <button
                     className="rounded-full border border-border/70 bg-background px-3 py-2 text-xs font-medium text-foreground transition hover:border-foreground/30"
+                    disabled={hasPending || isLoading}
                     key={suggestion.id}
                     onClick={() => onPresetClick(suggestion.message)}
                     type="button"
                   >
-                    {suggestion.title}
+                    {pendingMessage === suggestion.message
+                      ? "Running..."
+                      : suggestion.title}
                   </button>
                 ))}
               </div>
             </div>
           ))}
         </div>
-      ) : null}
-
-      {presetOnly ? (
-        <p className="text-xs text-muted-foreground">
-          {inputNote ?? demoAssistantInputCopy}
-        </p>
       ) : null}
     </section>
   );
