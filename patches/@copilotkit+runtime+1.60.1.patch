@@ -1,0 +1,28 @@
+diff --git a/node_modules/@copilotkit/runtime/dist/agent/index.cjs b/node_modules/@copilotkit/runtime/dist/agent/index.cjs
+index 266c57d..47ca86b 100644
+--- a/node_modules/@copilotkit/runtime/dist/agent/index.cjs
++++ b/node_modules/@copilotkit/runtime/dist/agent/index.cjs
+@@ -405,7 +405,8 @@ This is state from the application that you can edit by calling AGUISendStateSna
+ 				stopSequences: this.config.stopSequences,
+ 				seed: this.config.seed,
+ 				providerOptions: this.config.providerOptions,
+-				maxRetries: this.config.maxRetries
++				maxRetries: this.config.maxRetries,
++				allowSystemInMessages: true
+ 			};
+ 			if (input.forwardedProps && typeof input.forwardedProps === "object") {
+ 				const props = input.forwardedProps;
+diff --git a/node_modules/@copilotkit/runtime/dist/agent/index.mjs b/node_modules/@copilotkit/runtime/dist/agent/index.mjs
+index 26270c4..8a0b1fb 100644
+--- a/node_modules/@copilotkit/runtime/dist/agent/index.mjs
++++ b/node_modules/@copilotkit/runtime/dist/agent/index.mjs
+@@ -404,7 +404,8 @@ This is state from the application that you can edit by calling AGUISendStateSna
+ 				stopSequences: this.config.stopSequences,
+ 				seed: this.config.seed,
+ 				providerOptions: this.config.providerOptions,
+-				maxRetries: this.config.maxRetries
++				maxRetries: this.config.maxRetries,
++				allowSystemInMessages: true
+ 			};
+ 			if (input.forwardedProps && typeof input.forwardedProps === "object") {
+ 				const props = input.forwardedProps;
