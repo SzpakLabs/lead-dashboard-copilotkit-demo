@@ -71,7 +71,9 @@ export async function POST(request: Request) {
     const response = await getHandler(readiness)(resolution.request);
 
     return response;
-  } catch {
+  } catch (error) {
+    console.error("Assistant runtime error", error);
+
     if (resolution.presetRequest) {
       return createCopilotTextResponse({
         message:
