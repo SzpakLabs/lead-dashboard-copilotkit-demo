@@ -1890,6 +1890,25 @@ html[data-theme="dark"] .ops-missing-fields span {
   color: hsl(var(--foreground));
 }
 
+[data-testid="copilot-user-message"] {
+  align-items: flex-end !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding-top: 1rem !important;
+}
+
+[data-testid="copilot-user-message"] > div:first-child {
+  background: hsl(var(--foreground)) !important;
+  border-radius: 1rem !important;
+  color: hsl(var(--background)) !important;
+  display: inline-block !important;
+  margin-left: auto !important;
+  max-width: 85% !important;
+  padding: 0.6rem 0.85rem !important;
+  text-align: left !important;
+  white-space: pre-wrap !important;
+}
+
 [data-copilotkit] .ops-copilot-result-item:hover {
   background: hsl(var(--muted) / 0.5);
 }
@@ -1911,8 +1930,11 @@ html[data-theme="dark"] .ops-missing-fields span {
 }
 
 [data-slot="chat-toggle-button"] {
-  background:
-    linear-gradient(180deg, hsl(var(--ops-surface-strong)), hsl(var(--muted)));
+  background: linear-gradient(
+    180deg,
+    hsl(var(--ops-surface-strong)),
+    hsl(var(--muted))
+  );
   border: 1px solid hsl(var(--ops-line));
   border-radius: 999px;
   box-shadow:
@@ -1931,8 +1953,11 @@ html[data-theme="dark"] .ops-missing-fields span {
 }
 
 [data-copilot-popup].ops-copilot-popup {
-  background:
-    linear-gradient(180deg, hsl(var(--ops-surface-strong)), hsl(var(--background)));
+  background: linear-gradient(
+    180deg,
+    hsl(var(--ops-surface-strong)),
+    hsl(var(--background))
+  );
   border-color: hsl(var(--ops-line)) !important;
   box-shadow:
     0 30px 80px rgb(15 23 42 / 0.32),
@@ -1949,14 +1974,19 @@ html[data-theme="dark"] .ops-missing-fields span {
   border: 1px solid hsl(var(--ops-line));
 }
 
-[data-copilot-popup].ops-copilot-popup [data-testid="copilot-close-button"]:hover {
+[data-copilot-popup].ops-copilot-popup
+  [data-testid="copilot-close-button"]:hover {
   background: hsl(var(--muted) / 0.9);
 }
 
 .ops-copilot-welcome {
   background:
     radial-gradient(circle at top, rgb(20 111 101 / 0.16), transparent 52%),
-    linear-gradient(180deg, hsl(var(--background)), hsl(var(--ops-surface-strong)));
+    linear-gradient(
+      180deg,
+      hsl(var(--background)),
+      hsl(var(--ops-surface-strong))
+    );
   display: flex;
   flex-direction: column;
   gap: 1rem;
