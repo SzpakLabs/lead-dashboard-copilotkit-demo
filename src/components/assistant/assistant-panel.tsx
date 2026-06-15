@@ -457,9 +457,6 @@ function AssistantInput({
         <p className="text-xs font-medium text-foreground/85">
           {isRunning ? "Assistant is responding..." : "Preset-only demo mode"}
         </p>
-        <p className="mt-1 text-xs text-muted-foreground">
-          {demoAssistantInputCopy}
-        </p>
       </div>
     );
   }

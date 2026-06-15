@@ -1890,25 +1890,6 @@ html[data-theme="dark"] .ops-missing-fields span {
   color: hsl(var(--foreground));
 }
 
-[data-testid="copilot-user-message"] {
-  align-items: flex-end !important;
-  display: flex !important;
-  flex-direction: column !important;
-  padding-top: 1rem !important;
-}
-
-[data-testid="copilot-user-message"] > div:first-child {
-  background: hsl(var(--foreground)) !important;
-  border-radius: 1rem !important;
-  color: hsl(var(--background)) !important;
-  display: inline-block !important;
-  margin-left: auto !important;
-  max-width: 85% !important;
-  padding: 0.6rem 0.85rem !important;
-  text-align: left !important;
-  white-space: pre-wrap !important;
-}
-
 [data-copilotkit] .ops-copilot-result-item:hover {
   background: hsl(var(--muted) / 0.5);
 }

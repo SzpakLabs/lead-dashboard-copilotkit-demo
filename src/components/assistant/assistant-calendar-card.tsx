@@ -1,6 +1,7 @@
 "use client";
 
 import { CalendarDays } from "lucide-react";
+import { usePathname } from "next/navigation";
 import type {
   AssistantCalendarItem,
   CheckAvailabilityResult,
@@ -14,6 +15,9 @@ export function AssistantCalendarCard({
 }: {
   item: AssistantCalendarItem;
 }) {
+  const pathname = usePathname();
+  const onCalendarPage = pathname === "/calendar";
+
   return (
     <article className="ops-copilot-result-item rounded-xl p-3">
       <div className="flex items-start justify-between gap-3">
@@ -46,13 +50,15 @@ export function AssistantCalendarCard({
         >
           Open lead
         </a>
-        <a
-          className="inline-flex items-center gap-2 text-foreground underline-offset-4 hover:underline"
-          href="/calendar"
-        >
-          <CalendarDays className="size-3.5" />
-          Go to calendar
-        </a>
+        {onCalendarPage ? null : (
+          <a
+            className="inline-flex items-center gap-2 text-foreground underline-offset-4 hover:underline"
+            href="/calendar"
+          >
+            <CalendarDays className="size-3.5" />
+            Go to calendar
+          </a>
+        )}
       </div>
     </article>
   );
