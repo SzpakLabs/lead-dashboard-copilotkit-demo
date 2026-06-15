@@ -158,6 +158,7 @@ Plans:
 6. Make `About` feel like a polished release or portfolio panel.
 7. Add a stronger CTA/contact card.
 8. Optionally allow safe browser-local workspace preferences such as workspace name, demo label, timezone, or follow-up defaults to visibly influence selected UI surfaces.
+9. Add loading affordance (pulse/spinner) to assistant suggestion chips when a preset is running.
 
 **Constraints:**
 
