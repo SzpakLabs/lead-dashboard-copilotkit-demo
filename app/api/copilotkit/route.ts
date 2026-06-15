@@ -69,6 +69,17 @@ export async function POST(request: Request) {
 
   const response = await getHandler(readiness)(resolution.request);
 
+  if (resolution.presetRequest) {
+    const fallbackResponse = await maybeCreatePresetRuntimeFallback(
+      response,
+      resolution.presetRequest
+    );
+
+    if (fallbackResponse) {
+      return fallbackResponse;
+    }
+  }
+
   if (!response.ok && resolution.presetRequest) {
     return createCopilotTextResponse({
       message:
@@ -81,6 +92,70 @@ export async function POST(request: Request) {
   }
 
   return response;
+}
+
+async function maybeCreatePresetRuntimeFallback(
+  response: Response,
+  presetRequest: {
+    parentMessageId: string | null;
+    protocol: "agent/run" | "graphql";
+    runId: string | null;
+    threadId: string | null;
+  }
+) {
+  const contentType = response.headers.get("content-type") ?? "";
+
+  if (
+    !contentType.includes("text/event-stream") ||
+    !response.body ||
+    presetRequest.protocol !== "agent/run"
+  ) {
+    return null;
+  }
+
+  let responseText: string;
+
+  try {
+    responseText = await response.clone().text();
+  } catch {
+    return createCopilotTextResponse({
+      message:
+        "Based on this dashboard, the suggested assistant prompt reached the runtime, but the response stream failed before any visible answer could be rendered. Try the prompt again or inspect the visible dashboard data directly.",
+      parentMessageId: presetRequest.parentMessageId,
+      protocol: presetRequest.protocol,
+      runId: presetRequest.runId,
+      threadId: presetRequest.threadId
+    });
+  }
+
+  if (responseText.includes('"type":"RUN_ERROR"')) {
+    return createCopilotTextResponse({
+      message:
+        "Based on this dashboard, the suggested assistant prompt reached the runtime, but the response failed before any visible answer could be rendered. Try the prompt again or inspect the visible dashboard data directly.",
+      parentMessageId: presetRequest.parentMessageId,
+      protocol: presetRequest.protocol,
+      runId: presetRequest.runId,
+      threadId: presetRequest.threadId
+    });
+  }
+
+  const hasVisibleOutput =
+    responseText.includes('"type":"TEXT_MESSAGE_START"') ||
+    responseText.includes('"type":"TOOL_CALL_START"') ||
+    responseText.includes('"type":"MESSAGES_SNAPSHOT"');
+
+  if (!hasVisibleOutput) {
+    return createCopilotTextResponse({
+      message:
+        "Based on this dashboard, the suggested assistant prompt completed without a visible answer. Try the prompt again or inspect the visible dashboard data directly.",
+      parentMessageId: presetRequest.parentMessageId,
+      protocol: presetRequest.protocol,
+      runId: presetRequest.runId,
+      threadId: presetRequest.threadId
+    });
+  }
+
+  return null;
 }
 
 function getHandler(
