@@ -167,7 +167,7 @@ describe("POST /api/copilotkit", () => {
     expect(body).toContain("configured assistant runtime is unavailable");
   });
 
-  it("returns a readable fallback when agent/run emits a runtime error stream", async () => {
+  it("returns a readable fallback when agent/run throws a runtime error", async () => {
     getDemoAssistantServerPresetOnly.mockReturnValue(true);
     const guardedRequest = new Request("http://localhost/api/copilotkit", {
       method: "POST",
@@ -195,20 +195,7 @@ describe("POST /api/copilotkit", () => {
       providerKeyName: "OPENAI_API_KEY",
       apiKey: "test-key"
     });
-    runtimeHandler.mockResolvedValue(
-      new Response(
-        [
-          'data: {"type":"RUN_STARTED","threadId":"thread-2","runId":"run-2"}',
-          'data: {"type":"RUN_ERROR","threadId":"thread-2","runId":"run-2","message":"bad key"}',
-          "",
-          ""
-        ].join("\n"),
-        {
-          status: 200,
-          headers: { "content-type": "text/event-stream; charset=utf-8" }
-        }
-      )
-    );
+    runtimeHandler.mockRejectedValue(new Error("bad key"));
 
     const { POST } = await import("./route");
     const response = await POST(

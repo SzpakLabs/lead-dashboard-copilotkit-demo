@@ -67,9 +67,27 @@ export async function POST(request: Request) {
     );
   }
 
-  const response = await getHandler(readiness)(resolution.request);
+  try {
+    const response = await getHandler(readiness)(resolution.request);
 
-  return response;
+    return response;
+  } catch {
+    if (resolution.presetRequest) {
+      return createCopilotTextResponse({
+        message:
+          "Based on this dashboard, the assistant response failed before any visible answer could be rendered. Try a different prompt or inspect the visible dashboard data directly.",
+        parentMessageId: resolution.presetRequest.parentMessageId,
+        protocol: resolution.presetRequest.protocol,
+        runId: resolution.presetRequest.runId,
+        threadId: resolution.presetRequest.threadId
+      });
+    }
+
+    return NextResponse.json(
+      { error: "Assistant runtime error" },
+      { status: 500 }
+    );
+  }
 }
 
 function getHandler(
