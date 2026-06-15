@@ -8,7 +8,10 @@ import {
   getAssistantRuntimeReadiness,
   getDemoAssistantServerPresetOnly
 } from "@/lib/assistant/config";
-import { applyDemoPresetGuardrails } from "@/lib/assistant/demo-guardrails";
+import {
+  applyDemoPresetGuardrails,
+  createCopilotTextResponse,
+} from "@/lib/assistant/demo-guardrails";
 import { getCopilotRuntimeInfo } from "@/lib/assistant/runtime-info";
 import { assistantTools } from "@/lib/assistant/tools/leads";
 
@@ -19,15 +22,39 @@ type CopilotHandler = (request: Request) => Response | Promise<Response>;
 let handler: CopilotHandler | null = null;
 
 export async function POST(request: Request) {
-  const payload = await request.clone().json().catch(() => null);
+  const payload = await request
+    .clone()
+    .json()
+    .catch(() => null);
 
   if (payload && typeof payload === "object" && payload.method === "info") {
     return NextResponse.json(getCopilotRuntimeInfo());
   }
 
+  const presetOnly = getDemoAssistantServerPresetOnly();
+
+  const resolution = await applyDemoPresetGuardrails(request, {
+    presetOnly
+  });
+
+  if (resolution.kind === "block") {
+    return resolution.response;
+  }
+
   const readiness = getAssistantRuntimeReadiness();
 
   if (!readiness.enabled) {
+    if (resolution.presetRequest) {
+      return createCopilotTextResponse({
+        message:
+          "Based on this dashboard, the suggested assistant prompt reached the server guardrails, but the configured assistant runtime is unavailable in this environment. Try again after enabling the assistant runtime or inspect the visible dashboard data directly.",
+        parentMessageId: resolution.presetRequest.parentMessageId,
+        protocol: resolution.presetRequest.protocol,
+        runId: resolution.presetRequest.runId,
+        threadId: resolution.presetRequest.threadId
+      });
+    }
+
     return NextResponse.json(
       {
         error: "Assistant disabled",
@@ -40,15 +67,20 @@ export async function POST(request: Request) {
     );
   }
 
-  const resolution = await applyDemoPresetGuardrails(request, {
-    presetOnly: getDemoAssistantServerPresetOnly()
-  });
+  const response = await getHandler(readiness)(resolution.request);
 
-  if (resolution.kind === "block") {
-    return resolution.response;
+  if (!response.ok && resolution.presetRequest) {
+    return createCopilotTextResponse({
+      message:
+        "Based on this dashboard, the suggested assistant prompt reached the runtime, but the response could not be completed cleanly. Try the prompt again or inspect the visible lead, calendar, report, or forecast surfaces directly.",
+      parentMessageId: resolution.presetRequest.parentMessageId,
+      protocol: resolution.presetRequest.protocol,
+      runId: resolution.presetRequest.runId,
+      threadId: resolution.presetRequest.threadId
+    });
   }
 
-  return getHandler(readiness)(resolution.request);
+  return response;
 }
 
 function getHandler(
