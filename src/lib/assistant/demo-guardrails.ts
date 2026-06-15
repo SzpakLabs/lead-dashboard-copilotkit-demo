@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { EventType } from "@ag-ui/core";
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getAssistantPublicMetadata } from "@/lib/assistant/config";
@@ -12,10 +13,23 @@ import { leads, workspaces } from "@/lib/db/schema";
 
 const demoWorkspaceSlug = "software-services-demo";
 
+export type ResolvedDemoPresetRequest = {
+  presetId: string;
+  surface: DemoAssistantSurface;
+  leadId: string | null;
+  leadLabel: string | null;
+  scopeLabel: string;
+  parentMessageId: string | null;
+  protocol: "agent/run" | "graphql";
+  runId: string | null;
+  threadId: string | null;
+};
+
 type GuardrailResolution =
   | {
       kind: "allow";
       request: Request;
+      presetRequest: ResolvedDemoPresetRequest | null;
     }
   | {
       kind: "block";
@@ -31,6 +45,8 @@ type ParsedContextScope = {
 
 type GuardrailMessage = Record<string, unknown> & {
   id?: string;
+  content?: unknown;
+  role?: unknown;
   textMessage?: {
     content?: unknown;
     role?: unknown;
@@ -47,15 +63,18 @@ export async function applyDemoPresetGuardrails(
   options: { presetOnly: boolean }
 ): Promise<GuardrailResolution> {
   const requestBody = await readRequestJson(request);
+  const protocol = getRequestProtocol(requestBody);
   const requestData = getRequestData(requestBody);
 
   if (!requestBody || !requestData) {
     return {
       kind: "block",
-      response: createGuardrailFallbackResponse({
+      response: createCopilotTextResponse({
         message:
           "This public demo uses suggested assistant prompts to keep the experience focused and controlled. Use the suggested prompts from the assistant panel.",
         parentMessageId: null,
+        protocol: protocol ?? "graphql",
+        runId: null,
         threadId: null
       })
     };
@@ -76,16 +95,19 @@ export async function applyDemoPresetGuardrails(
     return options.presetOnly
       ? {
           kind: "block",
-          response: createGuardrailFallbackResponse({
+          response: createCopilotTextResponse({
             message:
               "This public demo assistant only accepts the suggested prompts in preset mode.",
             parentMessageId: null,
+            protocol: requestData.protocol,
+            runId: requestData.runId,
             threadId: requestData.threadId
           })
         }
       : {
           kind: "allow",
-          request
+          request,
+          presetRequest: null
         };
   }
 
@@ -98,16 +120,19 @@ export async function applyDemoPresetGuardrails(
     if (!options.presetOnly && !hasPresetPrefix) {
       return {
         kind: "allow",
-        request
+        request,
+        presetRequest: null
       };
     }
 
     return {
       kind: "block",
-      response: createGuardrailFallbackResponse({
+      response: createCopilotTextResponse({
         message:
           "This public demo uses suggested assistant prompts to keep AI usage controlled. Use the preset prompts shown in the assistant panel.",
         parentMessageId: getMessageId(validatedLastUserMessage),
+        protocol: requestData.protocol,
+        runId: requestData.runId,
         threadId: requestData.threadId
       })
     };
@@ -118,10 +143,12 @@ export async function applyDemoPresetGuardrails(
   if (!visibleScope || visibleScope.surface !== presetToken.surface) {
     return {
       kind: "block",
-      response: createGuardrailFallbackResponse({
+      response: createCopilotTextResponse({
         message:
           "That assistant preset is not available for the current screen in this public demo. Use one of the prompts shown for this route.",
         parentMessageId: getMessageId(lastUserMessage),
+        protocol: requestData.protocol,
+        runId: requestData.runId,
         threadId: requestData.threadId
       })
     };
@@ -132,10 +159,12 @@ export async function applyDemoPresetGuardrails(
   if (!preset || !preset.allowedSurfaces.includes(visibleScope.surface)) {
     return {
       kind: "block",
-      response: createGuardrailFallbackResponse({
+      response: createCopilotTextResponse({
         message:
           "That assistant preset is not available in this public demo mode. Use one of the suggested prompts.",
         parentMessageId: getMessageId(lastUserMessage),
+        protocol: requestData.protocol,
+        runId: requestData.runId,
         threadId: requestData.threadId
       })
     };
@@ -147,10 +176,12 @@ export async function applyDemoPresetGuardrails(
     if (!leadId || visibleScope.leadId !== leadId) {
       return {
         kind: "block",
-        response: createGuardrailFallbackResponse({
+        response: createCopilotTextResponse({
           message:
             "This preset only works for the lead currently open in the demo. Open the lead again and use the route-aware prompt.",
           parentMessageId: getMessageId(lastUserMessage),
+          protocol: requestData.protocol,
+          runId: requestData.runId,
           threadId: requestData.threadId
         })
       };
@@ -159,10 +190,12 @@ export async function applyDemoPresetGuardrails(
     if (!(await isDemoWorkspaceLead(leadId))) {
       return {
         kind: "block",
-        response: createGuardrailFallbackResponse({
+        response: createCopilotTextResponse({
           message:
             "This preset needs a valid demo lead context. The current lead reference could not be verified.",
           parentMessageId: getMessageId(lastUserMessage),
+          protocol: requestData.protocol,
+          runId: requestData.runId,
           threadId: requestData.threadId
         })
       };
@@ -170,33 +203,46 @@ export async function applyDemoPresetGuardrails(
   } else if (presetToken.leadId) {
     return {
       kind: "block",
-      response: createGuardrailFallbackResponse({
+      response: createCopilotTextResponse({
         message:
           "This preset does not accept a direct lead reference in public demo mode. Use the prompt shown for the current route.",
         parentMessageId: getMessageId(lastUserMessage),
+        protocol: requestData.protocol,
+        runId: requestData.runId,
         threadId: requestData.threadId
       })
     };
   }
 
-  if (!validatedLastUserMessage.textMessage) {
+  if (
+    !validatedLastUserMessage.textMessage &&
+    typeof validatedLastUserMessage.content !== "string"
+  ) {
     return {
       kind: "block",
-      response: createGuardrailFallbackResponse({
+      response: createCopilotTextResponse({
         message:
           "This public demo uses suggested assistant prompts to keep the experience focused and controlled. Use the suggested prompts from the assistant panel.",
         parentMessageId: getMessageId(validatedLastUserMessage),
+        protocol: requestData.protocol,
+        runId: requestData.runId,
         threadId: requestData.threadId
       })
     };
   }
 
-  validatedLastUserMessage.textMessage.content = preset.buildPrompt({
+  const rewrittenPrompt = preset.buildPrompt({
     leadId: presetToken.leadId,
     leadLabel: visibleScope.leadLabel,
     scopeLabel: visibleScope.scopeLabel,
     surface: visibleScope.surface
   });
+
+  if (validatedLastUserMessage.textMessage) {
+    validatedLastUserMessage.textMessage.content = rewrittenPrompt;
+  } else {
+    validatedLastUserMessage.content = rewrittenPrompt;
+  }
 
   return {
     kind: "allow",
@@ -204,15 +250,32 @@ export async function applyDemoPresetGuardrails(
       body: JSON.stringify(requestBody),
       headers: request.headers,
       method: request.method
-    })
+    }),
+    presetRequest: {
+      presetId: preset.id,
+      surface: visibleScope.surface,
+      leadId: presetToken.leadId ?? null,
+      leadLabel: visibleScope.leadLabel,
+      scopeLabel: visibleScope.scopeLabel,
+      parentMessageId: getMessageId(validatedLastUserMessage),
+      protocol: requestData.protocol,
+      runId: requestData.runId,
+      threadId: requestData.threadId
+    }
   };
 }
 
-function createGuardrailFallbackResponse(input: {
+export function createCopilotTextResponse(input: {
   message: string;
   parentMessageId: string | null;
+  protocol: "agent/run" | "graphql";
+  runId: string | null;
   threadId: string | null;
 }) {
+  if (input.protocol === "agent/run") {
+    return createAgentRunTextResponse(input);
+  }
+
   return NextResponse.json(
     {
       data: {
@@ -234,7 +297,7 @@ function createGuardrailFallbackResponse(input: {
             }
           ],
           metaEvents: [],
-          runId: null,
+          runId: input.runId,
           status: {
             __typename: "SuccessResponseStatus",
             code: "Success"
@@ -244,6 +307,59 @@ function createGuardrailFallbackResponse(input: {
       }
     },
     { status: 200 }
+  );
+}
+
+function createAgentRunTextResponse(input: {
+  message: string;
+  parentMessageId: string | null;
+  runId: string | null;
+  threadId: string | null;
+}) {
+  const threadId = input.threadId;
+  const runId = input.runId ?? randomUUID();
+  const messageId = randomUUID();
+  const events = [
+    {
+      type: EventType.RUN_STARTED,
+      runId,
+      threadId
+    },
+    {
+      type: EventType.TEXT_MESSAGE_START,
+      messageId,
+      rawEvent: input.parentMessageId
+        ? { parentMessageId: input.parentMessageId }
+        : undefined,
+      role: "assistant"
+    },
+    {
+      type: EventType.TEXT_MESSAGE_CONTENT,
+      delta: appendPublicMetadataHint(input.message),
+      messageId
+    },
+    {
+      type: EventType.TEXT_MESSAGE_END,
+      messageId
+    },
+    {
+      type: EventType.RUN_FINISHED,
+      runId,
+      threadId
+    }
+  ];
+
+  return new Response(
+    events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join(""),
+    {
+      headers: {
+        "cache-control": "no-cache, no-transform",
+        connection: "keep-alive",
+        "content-type": "text/event-stream; charset=utf-8",
+        "x-accel-buffering": "no"
+      },
+      status: 200
+    }
   );
 }
 
@@ -325,6 +441,43 @@ function getRequestData(input: unknown) {
     return null;
   }
 
+  if (
+    "method" in input &&
+    input.method === "agent/run" &&
+    "body" in input &&
+    input.body &&
+    typeof input.body === "object"
+  ) {
+    const body = input.body as {
+      context?: unknown;
+      messages?: unknown;
+      runId?: unknown;
+      threadId?: unknown;
+    };
+
+    return {
+      context: Array.isArray(body.context)
+        ? (body.context.filter(
+            (item): item is GuardrailContextItem =>
+              Boolean(item) &&
+              typeof item === "object" &&
+              typeof (item as { description?: unknown }).description ===
+                "string" &&
+              typeof (item as { value?: unknown }).value === "string"
+          ) as GuardrailContextItem[])
+        : undefined,
+      messages: Array.isArray(body.messages)
+        ? (body.messages.filter(
+            (message): message is GuardrailMessage =>
+              Boolean(message) && typeof message === "object"
+          ) as GuardrailMessage[])
+        : [],
+      protocol: "agent/run" as const,
+      runId: typeof body.runId === "string" ? body.runId : null,
+      threadId: typeof body.threadId === "string" ? body.threadId : null
+    };
+  }
+
   const variables = "variables" in input ? input.variables : null;
 
   if (!variables || typeof variables !== "object") {
@@ -355,6 +508,11 @@ function getRequestData(input: unknown) {
             Boolean(message) && typeof message === "object"
         ) as GuardrailMessage[])
       : [],
+    protocol: "graphql" as const,
+    runId:
+      typeof (data as { runId?: unknown }).runId === "string"
+        ? (data as { runId: string }).runId
+        : null,
     threadId:
       typeof (data as { threadId?: unknown }).threadId === "string"
         ? ((data as { threadId: string }).threadId ?? null)
@@ -362,11 +520,31 @@ function getRequestData(input: unknown) {
   };
 }
 
+function getRequestProtocol(input: unknown) {
+  if (!input || typeof input !== "object") {
+    return null;
+  }
+
+  if ("method" in input && input.method === "agent/run") {
+    return "agent/run" as const;
+  }
+
+  if ("variables" in input) {
+    return "graphql" as const;
+  }
+
+  return null;
+}
+
 function getMessageId(message: GuardrailMessage | undefined) {
   return typeof message?.id === "string" ? message.id : null;
 }
 
 function getMessageRole(message: GuardrailMessage) {
+  if (typeof message.role === "string") {
+    return message.role;
+  }
+
   const textMessage = message.textMessage;
 
   if (!textMessage || typeof textMessage !== "object") {
@@ -377,6 +555,16 @@ function getMessageRole(message: GuardrailMessage) {
 }
 
 function getMessageContent(message: GuardrailMessage) {
+  if (typeof message.content === "string") {
+    return message.content;
+  }
+
+  if (Array.isArray(message.content)) {
+    return message.content
+      .filter((item): item is string => typeof item === "string")
+      .join("");
+  }
+
   const textMessage = message.textMessage;
 
   if (!textMessage || typeof textMessage !== "object") {
