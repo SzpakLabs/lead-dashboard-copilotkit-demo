@@ -15,7 +15,7 @@ export function AssistantOpener({
   scopeLabel,
   subtitle,
   suggestions,
-  onPresetClick
+  onPresetClickAction
 }: {
   featuredPreset: DemoPresetSuggestion | null;
   isLoading: boolean;
@@ -25,7 +25,7 @@ export function AssistantOpener({
   scopeLabel: string;
   subtitle: string;
   suggestions: DemoPresetSuggestion[];
-  onPresetClick: (message: string) => void;
+  onPresetClickAction: (message: string) => void;
 }) {
   const groupedSuggestions = groupSuggestions(suggestions);
   const hasPending = pendingMessage !== null;
@@ -68,7 +68,7 @@ export function AssistantOpener({
           <button
             className="mt-2 inline-flex items-center gap-2 rounded-full border border-border/70 bg-background px-3 py-2 text-sm font-medium text-foreground transition hover:border-foreground/30"
             disabled={hasPending || isLoading}
-            onClick={() => onPresetClick(featuredPreset.message)}
+            onClick={() => onPresetClickAction(featuredPreset.message)}
             type="button"
           >
             <Sparkles className="size-4" />
@@ -90,7 +90,7 @@ export function AssistantOpener({
                     className="rounded-full border border-border/70 bg-background px-3 py-2 text-xs font-medium text-foreground transition hover:border-foreground/30"
                     disabled={hasPending || isLoading}
                     key={suggestion.id}
-                    onClick={() => onPresetClick(suggestion.message)}
+                    onClick={() => onPresetClickAction(suggestion.message)}
                     type="button"
                   >
                     {pendingMessage === suggestion.message
