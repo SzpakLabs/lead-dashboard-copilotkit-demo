@@ -419,7 +419,7 @@ function AssistantSuggestions({
       isLoading={isLoading}
       pendingMessage={pendingPresetMessage}
       pendingTitle={pendingTitle}
-      onPresetClick={(message) => {
+      onPresetClickAction={(message) => {
         if (pendingPresetMessage || isLoading) {
           return;
         }
