@@ -72,7 +72,7 @@ export function getAssistantRuntimeReadiness(): AssistantRuntimeReadiness {
 }
 
 export function isAssistantRuntimeConfigured() {
-  return getAssistantRuntimeReadiness().enabled
+  return getAssistantRuntimeReadiness().enabled;
 }
 
 export function getDemoAssistantClientPresetOnly() {
