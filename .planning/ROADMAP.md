@@ -144,32 +144,33 @@ Plans:
 ### Phase 6: Portfolio Surface Polish And Business Storytelling
 
 **Goal:** Make the Phase 4 Help/About/settings-adjacent portfolio surfaces feel more polished, scannable, and business-readable without pretending to be production admin.
-**Requirements**: TBD
+**Requirements**: None mapped (polish/UI phase driven by CONTEXT.md decisions D-01 through D-33)
 **Depends on:** Phase 4
-**Plans:** 0 plans
+**Plans:** 4 plans
 
-**Candidate Scope:**
+**Success Criteria:**
 
-1. Make `Help` and `About` more visually polished and business-readable.
-2. Improve hierarchy, spacing, badges, icons, and scanability.
-3. Add stronger business-value cards.
-4. Add a visual `How to demo this` strip.
-5. Add a `Real vs mocked/deferred` comparison.
-6. Make `About` feel like a polished release or portfolio panel.
-7. Add a stronger CTA/contact card.
-8. Optionally allow safe browser-local workspace preferences such as workspace name, demo label, timezone, or follow-up defaults to visibly influence selected UI surfaces.
-9. Add loading affordance (pulse/spinner) to assistant suggestion chips when a preset is running.
-
-**Constraints:**
-
-- Keep the copy honest and portfolio-safe.
-- Keep browser-local behavior browser-local where relevant.
-- Do not turn `/settings` into production admin or CMS-style management.
-- Do not use this phase as a back door to expand assistant scope that belongs in Phase 5.
+1. Help section has a concise outcome-first narrative, a "How to demo this" strip with clickable route links, and FAQ cards with scannable bullet points.
+2. About section includes an architecture snapshot, a Real vs Mocked/Deferred comparison table with status badges, and enhanced metadata presentation.
+3. AppShell header shows a subtle global demo context label with workspace name and demo label.
+4. Assistant suggestion chips display a spinner on the active preset and disable all chips during execution.
+5. All new UI elements render correctly in dark mode with adequate contrast.
+6. `npm run check` passes with no regressions.
 
 Plans:
 
-- [ ] TBD (candidate follow-on for portfolio storytelling and settings-surface polish)
+**Wave 1**
+
+- [x] 06-01 — Help panel polish and business storytelling
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [x] 06-02 — About panel polish, architecture snapshot, and comparison table
+- [x] 06-03 — Global demo context label and assistant chips loading state
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [x] 06-04 — Verification and final checks
 
 ---
 
