@@ -27,37 +27,101 @@ const comparisonTableData = [
   {
     category: "Core workflow",
     rows: [
-      { feature: "Lead intake and draft creation", status: "Real" as ComparisonStatus, notes: "Source-labeled manual intake" },
-      { feature: "Lead review and field extraction", status: "Real" as ComparisonStatus, notes: "Budget, urgency, service type, source" },
-      { feature: "Status management", status: "Real" as ComparisonStatus, notes: "Review states with operator control" },
-      { feature: "Follow-ups and calendar", status: "Real" as ComparisonStatus, notes: "Due work, pipeline visibility" },
-      { feature: "Custom fields and source labels", status: "Real" as ComparisonStatus, notes: "Editable workflow context" }
+      {
+        feature: "Lead intake and draft creation",
+        status: "Real" as ComparisonStatus,
+        notes: "Source-labeled manual intake"
+      },
+      {
+        feature: "Lead review and field extraction",
+        status: "Real" as ComparisonStatus,
+        notes: "Budget, urgency, service type, source"
+      },
+      {
+        feature: "Status management",
+        status: "Real" as ComparisonStatus,
+        notes: "Review states with operator control"
+      },
+      {
+        feature: "Follow-ups and calendar",
+        status: "Real" as ComparisonStatus,
+        notes: "Due work, pipeline visibility"
+      },
+      {
+        feature: "Custom fields and source labels",
+        status: "Real" as ComparisonStatus,
+        notes: "Editable workflow context"
+      }
     ]
   },
   {
     category: "Assistant",
     rows: [
-      { feature: "Preset prompts and route context", status: "Real" as ComparisonStatus, notes: "Server-enforced, preset-only mode" },
-      { feature: "Response cards (lead, calendar, summary)", status: "Real" as ComparisonStatus, notes: "Compact read-only components" },
-      { feature: "Free-form editing and mutations", status: "Deferred" as ComparisonStatus, notes: "Preview/apply only in demo" },
-      { feature: "Complex multi-step workflows", status: "Deferred" as ComparisonStatus, notes: "Not in scope for portfolio" }
+      {
+        feature: "Preset prompts and route context",
+        status: "Real" as ComparisonStatus,
+        notes: "Server-enforced, preset-only mode"
+      },
+      {
+        feature: "Response cards (lead, calendar, summary)",
+        status: "Real" as ComparisonStatus,
+        notes: "Compact read-only components"
+      },
+      {
+        feature: "Free-form editing and mutations",
+        status: "Deferred" as ComparisonStatus,
+        notes: "Preview/apply only in demo"
+      },
+      {
+        feature: "Complex multi-step workflows",
+        status: "Deferred" as ComparisonStatus,
+        notes: "Not in scope for portfolio"
+      }
     ]
   },
   {
     category: "Integrations",
     rows: [
-      { feature: "Manual intake labels", status: "Real" as ComparisonStatus, notes: "Workflow context, not live proof" },
-      { feature: "Telegram", status: "Deferred" as ComparisonStatus, notes: "Follow-on work" },
-      { feature: "Website chat widget", status: "Deferred" as ComparisonStatus, notes: "Follow-on work" },
-      { feature: "Telephony and SMS", status: "Deferred" as ComparisonStatus, notes: "Follow-on work" }
+      {
+        feature: "Manual intake labels",
+        status: "Real" as ComparisonStatus,
+        notes: "Workflow context, not live proof"
+      },
+      {
+        feature: "Telegram",
+        status: "Deferred" as ComparisonStatus,
+        notes: "Follow-on work"
+      },
+      {
+        feature: "Website chat widget",
+        status: "Deferred" as ComparisonStatus,
+        notes: "Follow-on work"
+      },
+      {
+        feature: "Telephony and SMS",
+        status: "Deferred" as ComparisonStatus,
+        notes: "Follow-on work"
+      }
     ]
   },
   {
     category: "Admin",
     rows: [
-      { feature: "Browser-local settings", status: "Real" as ComparisonStatus, notes: "Workspace, sources, demo label" },
-      { feature: "Production authentication", status: "Deferred" as ComparisonStatus, notes: "Not needed for demo" },
-      { feature: "Billing and multi-tenant", status: "Deferred" as ComparisonStatus, notes: "Not needed for demo" }
+      {
+        feature: "Browser-local settings",
+        status: "Real" as ComparisonStatus,
+        notes: "Workspace, sources, demo label"
+      },
+      {
+        feature: "Production authentication",
+        status: "Deferred" as ComparisonStatus,
+        notes: "Not needed for demo"
+      },
+      {
+        feature: "Billing and multi-tenant",
+        status: "Deferred" as ComparisonStatus,
+        notes: "Not needed for demo"
+      }
     ]
   }
 ];

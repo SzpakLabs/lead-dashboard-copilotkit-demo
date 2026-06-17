@@ -2,14 +2,14 @@
 
 ## Files To Create/Modify
 
-| File | Role | Data Flow |
-|------|------|-----------|
-| `src/components/settings/settings-help-panel.tsx` | Modify | Business storytelling, demo strip, FAQ cards |
-| `src/components/settings/settings-about-panel.tsx` | Modify | Architecture snapshot, comparison table, metadata |
-| `src/components/dashboard/app-shell.tsx` | Modify | Global demo context label in header |
-| `src/components/assistant/assistant-opener.tsx` | Modify | Suggestion chips loading state |
-| `src/components/ui/card.tsx` | Reference | Existing Card primitive to extend |
-| `src/lib/settings/workspace-preferences.ts` | Reference | Workspace name + demo label for global context |
+| File                                               | Role      | Data Flow                                         |
+| -------------------------------------------------- | --------- | ------------------------------------------------- |
+| `src/components/settings/settings-help-panel.tsx`  | Modify    | Business storytelling, demo strip, FAQ cards      |
+| `src/components/settings/settings-about-panel.tsx` | Modify    | Architecture snapshot, comparison table, metadata |
+| `src/components/dashboard/app-shell.tsx`           | Modify    | Global demo context label in header               |
+| `src/components/assistant/assistant-opener.tsx`    | Modify    | Suggestion chips loading state                    |
+| `src/components/ui/card.tsx`                       | Reference | Existing Card primitive to extend                 |
+| `src/lib/settings/workspace-preferences.ts`        | Reference | Workspace name + demo label for global context    |
 
 ---
 
@@ -21,8 +21,16 @@
 
 ```tsx
 function SettingsPanel({
-  children, description, icon, title
-}: { children: ReactNode; description: string; icon: ReactNode; title: string }) {
+  children,
+  description,
+  icon,
+  title
+}: {
+  children: ReactNode;
+  description: string;
+  icon: ReactNode;
+  title: string;
+}) {
   return (
     <div className="ops-panel">
       <div className="ops-panel-heading">
@@ -107,12 +115,13 @@ function SettingsPanel({
 **Analog:** `src/components/dashboard/lead-ui.tsx:24`
 
 ```tsx
-getLeadStatusColorClassName(status) ?? "ops-status-badge"
+getLeadStatusColorClassName(status) ?? "ops-status-badge";
 ```
 
 **Current state:** No `Badge` component exists in `src/components/ui/`. Status uses `ops-status-badge` CSS class with dynamic color function.
 
 **Recommendation for D-03/D-25:** Create thin Badge wrapper or use inline Tailwind classes:
+
 ```tsx
 <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
   Real
@@ -162,22 +171,25 @@ getLeadStatusColorClassName(status) ?? "ops-status-badge"
   onClick={() => onPresetClickAction(suggestion.message)}
   type="button"
 >
-  {pendingMessage === suggestion.message
-    ? "Running..."
-    : suggestion.title}
+  {pendingMessage === suggestion.message ? "Running..." : suggestion.title}
 </button>
 ```
 
 **Current state:** Chips show "Running..." text when pending. No spinner.
 
 **For D-30/D-31:** Add small spinner inside active chip while preserving label:
+
 ```tsx
-{pendingMessage === suggestion.message ? (
-  <span className="inline-flex items-center gap-1.5">
-    <Loader2 className="size-3 animate-spin" />
-    {suggestion.title}
-  </span>
-) : suggestion.title}
+{
+  pendingMessage === suggestion.message ? (
+    <span className="inline-flex items-center gap-1.5">
+      <Loader2 className="size-3 animate-spin" />
+      {suggestion.title}
+    </span>
+  ) : (
+    suggestion.title
+  );
+}
 ```
 
 ---
@@ -187,7 +199,9 @@ getLeadStatusColorClassName(status) ?? "ops-status-badge"
 **Analog:** `src/lib/settings/workspace-preferences.ts:43-59`
 
 ```tsx
-export function readWorkspacePreferences(value: string | null): WorkspacePreferences {
+export function readWorkspacePreferences(
+  value: string | null
+): WorkspacePreferences {
   if (!value) return workspaceDefaults;
   const parsed = safeParseJson(value);
   if (!parsed) return workspaceDefaults;
@@ -222,7 +236,10 @@ export function readWorkspacePreferences(value: string | null): WorkspacePrefere
 **Analog:** `src/components/ui/card.tsx:4-14`
 
 ```tsx
-export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+export function Card({
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       className={cn("rounded-lg border border-border bg-background", className)}
@@ -233,6 +250,7 @@ export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElemen
 ```
 
 **For D-01/D-10:** Create thin wrappers for help/about cards:
+
 ```tsx
 export function HelpCard({ className, ...props }) {
   return <Card className={cn("border-border/60", className)} {...props} />;
@@ -243,23 +261,23 @@ export function HelpCard({ className, ...props }) {
 
 ## CSS Class Reference
 
-| Class | Usage |
-|-------|-------|
-| `ops-panel` | Settings section wrapper |
-| `ops-panel-heading` | Section heading container |
-| `settings-panel-title` | Title with icon |
-| `settings-editor-stack` | Vertical content stack |
-| `settings-faq-grid` | FAQ card grid layout |
-| `settings-faq-card` | Individual FAQ card |
-| `settings-callout` | Highlighted callout block |
-| `settings-copy-block` | Narrative text block |
-| `settings-metadata-grid` | Key-value metadata grid |
-| `settings-detail-list` | Metadata list styling |
-| `settings-bullet-list` | Unordered list styling |
-| `ops-status-badge` | Status indicator badge |
-| `ops-assistant-state` | Assistant enabled indicator |
-| `ops-command-bar` | Header command bar |
-| `ops-command-identity` | Header identity section |
+| Class                    | Usage                       |
+| ------------------------ | --------------------------- |
+| `ops-panel`              | Settings section wrapper    |
+| `ops-panel-heading`      | Section heading container   |
+| `settings-panel-title`   | Title with icon             |
+| `settings-editor-stack`  | Vertical content stack      |
+| `settings-faq-grid`      | FAQ card grid layout        |
+| `settings-faq-card`      | Individual FAQ card         |
+| `settings-callout`       | Highlighted callout block   |
+| `settings-copy-block`    | Narrative text block        |
+| `settings-metadata-grid` | Key-value metadata grid     |
+| `settings-detail-list`   | Metadata list styling       |
+| `settings-bullet-list`   | Unordered list styling      |
+| `ops-status-badge`       | Status indicator badge      |
+| `ops-assistant-state`    | Assistant enabled indicator |
+| `ops-command-bar`        | Header command bar          |
+| `ops-command-identity`   | Header identity section     |
 
 ---
 

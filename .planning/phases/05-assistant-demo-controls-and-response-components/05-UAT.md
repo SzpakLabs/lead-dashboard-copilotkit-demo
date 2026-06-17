@@ -83,12 +83,12 @@ blocked: 0
   test: 3
   root_cause: "Duplicate OPENAI_API_KEY=\"\" in .env.local + maybeCreatePresetRuntimeFallback consuming response stream"
   artifacts:
-    - path: ".env.local"
-      issue: "duplicate OPENAI_API_KEY=\"\" overriding real key"
-    - path: "app/api/copilotkit/route.ts"
-      issue: "maybeCreatePresetRuntimeFallback consuming response stream"
-  missing: []
-  debug_session: ""
+  - path: ".env.local"
+    issue: "duplicate OPENAI_API_KEY=\"\" overriding real key"
+  - path: "app/api/copilotkit/route.ts"
+    issue: "maybeCreatePresetRuntimeFallback consuming response stream"
+    missing: []
+    debug_session: ""
 - truth: "Lead and calendar preset responses render compact read-only cards with safe navigation-only actions."
   status: fixed
   reason: "Cards render correctly. Minor UX note: 'Go to calendar' link is redundant on calendar page."

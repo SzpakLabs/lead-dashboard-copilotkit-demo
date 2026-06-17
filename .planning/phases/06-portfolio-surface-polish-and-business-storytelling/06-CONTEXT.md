@@ -43,7 +43,7 @@ This phase does not add new product capabilities, create a new design system, in
 - **D-18:** Use step-by-step numbered list format (not visual flow diagram) for Help demo strip.
 - **D-19:** Keep Help demo strip to key 3-5 steps only (not full 60-second script).
 - **D-20:** Make Help demo steps clickable links to relevant app routes where possible, using clear demo-safe labels.
-- **D-21:** Add compact static "Architecture snapshot" block in About using existing Card, Badge, lucide, Tailwind, ops-* primitives. Show high-level implementation shape with "What this proves" list.
+- **D-21:** Add compact static "Architecture snapshot" block in About using existing Card, Badge, lucide, Tailwind, ops-\* primitives. Show high-level implementation shape with "What this proves" list.
 
 ### Real vs Mocked/Deferred Comparison
 
@@ -106,7 +106,7 @@ This phase does not add new product capabilities, create a new design system, in
 
 ### Codebase Maps
 
-- `.planning/codebase/CONVENTIONS.md` — Strict TypeScript, Tailwind/ops-* classes, and UI patterns.
+- `.planning/codebase/CONVENTIONS.md` — Strict TypeScript, Tailwind/ops-\* classes, and UI patterns.
 - `.planning/codebase/STRUCTURE.md` — Existing route/component locations for settings, assistant, and shell surfaces.
 - `.planning/codebase/STACK.md` — Runtime stack, CopilotKit package baseline, and aggregated verification command path.
 
