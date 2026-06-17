@@ -1,29 +1,43 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import {
   readWorkspacePreferences,
   workspacePreferencesStorageKey,
   workspaceDefaults
 } from "@/lib/settings/workspace-preferences";
 
+function getDemoContextSnapshot(): string | null {
+  const raw = localStorage.getItem(workspacePreferencesStorageKey);
+  const prefs = readWorkspacePreferences(raw);
+
+  if (
+    prefs.workspaceName === workspaceDefaults.workspaceName &&
+    prefs.demoModeLabel === workspaceDefaults.demoModeLabel
+  ) {
+    return null;
+  }
+
+  return `${prefs.workspaceName} · ${prefs.demoModeLabel}`;
+}
+
+function getDemoContextServerSnapshot(): string | null {
+  return null;
+}
+
+function subscribeToDemoContext(callback: () => void) {
+  window.addEventListener("storage", callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+  };
+}
+
 export function GlobalDemoContextLabel() {
-  const [label, setLabel] = useState<string | null>(null);
-
-  useEffect(() => {
-    const raw = localStorage.getItem(workspacePreferencesStorageKey);
-    const prefs = readWorkspacePreferences(raw);
-
-    if (
-      prefs.workspaceName === workspaceDefaults.workspaceName &&
-      prefs.demoModeLabel === workspaceDefaults.demoModeLabel
-    ) {
-      setLabel(null);
-      return;
-    }
-
-    setLabel(`${prefs.workspaceName} · ${prefs.demoModeLabel}`);
-  }, []);
+  const label = useSyncExternalStore(
+    subscribeToDemoContext,
+    getDemoContextSnapshot,
+    getDemoContextServerSnapshot
+  );
 
   if (!label) return null;
 

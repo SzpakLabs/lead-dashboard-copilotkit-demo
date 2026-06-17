@@ -48,9 +48,9 @@ export function SettingsHelpPanel({
       <div className="settings-callout settings-copy-block">
         <strong>Lead operations for small service teams</strong>
         <p>
-          Turn scattered inbound requests into structured, reviewable lead
-          work. This demo shows faster review, clearer follow-up ownership,
-          and better pipeline visibility — all under human control.
+          Turn scattered inbound requests into structured, reviewable lead work.
+          This demo shows faster review, clearer follow-up ownership, and better
+          pipeline visibility — all under human control.
         </p>
         <p>
           A manual, source-labeled intake creates a draft lead. The operator
@@ -71,20 +71,20 @@ export function SettingsHelpPanel({
               chat snippet to create a draft
             </li>
             <li>
-              Review the extracted fields — budget, urgency, source, and
-              service type
+              Review the extracted fields — budget, urgency, source, and service
+              type
             </li>
             <li>
-              Check follow-ups on the <Link href="/calendar">Calendar</Link>{" "}
-              to see workload distribution
+              Check follow-ups on the <Link href="/calendar">Calendar</Link> to
+              see workload distribution
             </li>
             <li>
-              Visit <Link href="/settings">Settings</Link> to explore
-              workspace context and preferences
+              Visit <Link href="/settings">Settings</Link> to explore workspace
+              context and preferences
             </li>
             <li>
-              Optionally try the assistant presets for reports and
-              forecast summaries
+              Optionally try the assistant presets for reports and forecast
+              summaries
             </li>
           </ol>
         </div>
@@ -106,8 +106,7 @@ export function SettingsHelpPanel({
           {assistantEnabled ? (
             <ul className="settings-bullet-list">
               <li>
-                Optional layer for reports, forecasts, and preview-first
-                actions
+                Optional layer for reports, forecasts, and preview-first actions
               </li>
               <li>Entry points available on Console, Calendar, and Settings</li>
               <li>Preset-only mode enforced server-side in public demo</li>

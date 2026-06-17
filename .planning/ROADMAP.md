@@ -163,12 +163,12 @@ Plans:
 
 - [x] 06-01 — Help panel polish and business storytelling
 
-**Wave 2** *(blocked on Wave 1 completion)*
+**Wave 2** _(blocked on Wave 1 completion)_
 
 - [x] 06-02 — About panel polish, architecture snapshot, and comparison table
 - [x] 06-03 — Global demo context label and assistant chips loading state
 
-**Wave 3** *(blocked on Wave 2 completion)*
+**Wave 3** _(blocked on Wave 2 completion)_
 
 - [x] 06-04 — Verification and final checks
 

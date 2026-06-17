@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: active
-last_updated: "2026-06-16T03:05:09.182Z"
+last_updated: "2026-06-17T23:24:17.443Z"
 progress:
   total_phases: 6
   completed_phases: 5
@@ -19,7 +19,7 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-06-08)
 
 **Core value:** Show a realistic lead qualification workflow where messy inquiries become actionable sales operations data under human control.
-**Current focus:** Phase 6 is now the next optional follow-on: portfolio-surface polish and business storytelling for Help/About/settings-adjacent surfaces. Phase 5 assistant guardrails and route-aware controls are complete.
+**Current focus:** Phase 06 — portfolio-surface-polish-and-business-storytelling
 
 ## Current Status
 
