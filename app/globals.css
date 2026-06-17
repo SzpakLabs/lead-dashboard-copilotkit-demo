@@ -700,6 +700,49 @@ html[data-theme="dark"] .ops-console {
   opacity: 0.8;
 }
 
+.settings-comparison-heading {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 760;
+  margin-bottom: 0.65rem;
+}
+
+.settings-comparison-table-wrapper {
+  overflow-x: auto;
+}
+
+.settings-comparison-table {
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  width: 100%;
+}
+
+.settings-comparison-table th {
+  color: hsl(var(--muted-foreground));
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.45rem 0.65rem;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.settings-comparison-table td {
+  padding: 0.45rem 0.65rem;
+  border-block-start: 1px solid hsl(var(--ops-line));
+}
+
+.settings-comparison-table td:first-child {
+  font-weight: 500;
+}
+
+.settings-comparison-category {
+  background: hsl(var(--muted) / 0.34);
+  font-weight: 700 !important;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+}
+
 .settings-panel-title {
   align-items: center;
   display: inline-flex;
