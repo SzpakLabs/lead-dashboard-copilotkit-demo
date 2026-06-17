@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles } from "lucide-react";
+import { Loader2, Sparkles } from "lucide-react";
 import {
   demoAssistantIntroCopy,
   type DemoPresetSuggestion
@@ -72,7 +72,14 @@ export function AssistantOpener({
             type="button"
           >
             <Sparkles className="size-4" />
-            {featuredPending ? "Running..." : featuredPreset.title}
+            {featuredPending ? (
+              <span className="inline-flex items-center gap-1.5">
+                <Loader2 className="size-3 animate-spin" />
+                {featuredPreset.title}
+              </span>
+            ) : (
+              featuredPreset.title
+            )}
           </button>
         </div>
       ) : null}
@@ -93,9 +100,14 @@ export function AssistantOpener({
                     onClick={() => onPresetClickAction(suggestion.message)}
                     type="button"
                   >
-                    {pendingMessage === suggestion.message
-                      ? "Running..."
-                      : suggestion.title}
+                    {pendingMessage === suggestion.message ? (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Loader2 className="size-3 animate-spin" />
+                        {suggestion.title}
+                      </span>
+                    ) : (
+                      suggestion.title
+                    )}
                   </button>
                 ))}
               </div>

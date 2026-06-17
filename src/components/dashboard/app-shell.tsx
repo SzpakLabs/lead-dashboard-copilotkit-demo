@@ -9,6 +9,7 @@ import {
 import { IntakeDrawer } from "@/components/leads/intake-drawer";
 import type { SourceOption } from "@/lib/domain/sources/manage-sources";
 import { cn } from "@/lib/utils";
+import { GlobalDemoContextLabel } from "./global-demo-context-label";
 import { GlobalLeadSearch } from "./global-lead-search";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -102,6 +103,7 @@ export function AppShell({
               Assistant
             </span>
           ) : null}
+          <GlobalDemoContextLabel />
         </div>
 
         <nav className="ops-primary-nav" aria-label="Primary">
