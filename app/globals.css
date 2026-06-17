@@ -649,6 +649,57 @@ html[data-theme="dark"] .ops-console {
   padding-left: 1.15rem;
 }
 
+.settings-demo-strip {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.settings-demo-strip-heading {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.4rem;
+}
+
+.settings-demo-strip-heading strong {
+  font-size: 0.92rem;
+  font-weight: 760;
+}
+
+.settings-demo-strip-list {
+  counter-reset: demo-step;
+  display: grid;
+  gap: 0.55rem;
+  list-style: none;
+  padding-left: 0;
+}
+
+.settings-demo-strip-list li {
+  align-items: start;
+  counter-increment: demo-step;
+  display: flex;
+  font-size: 0.84rem;
+  gap: 0.5rem;
+  line-height: 1.5;
+}
+
+.settings-demo-strip-list li::before {
+  content: counter(demo-step) ".";
+  color: hsl(var(--muted-foreground));
+  flex-shrink: 0;
+  font-weight: 700;
+  min-width: 1.2rem;
+}
+
+.settings-demo-strip-list a {
+  color: hsl(var(--primary));
+  text-decoration: underline;
+  text-underline-offset: 0.16rem;
+}
+
+.settings-demo-strip-list a:hover {
+  opacity: 0.8;
+}
+
 .settings-panel-title {
   align-items: center;
   display: inline-flex;
