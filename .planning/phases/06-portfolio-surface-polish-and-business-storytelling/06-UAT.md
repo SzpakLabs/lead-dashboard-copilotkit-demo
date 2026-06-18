@@ -1,9 +1,9 @@
 ---
-status: complete
+status: diagnosed
 phase: 06-portfolio-surface-polish-and-business-storytelling
 source: 06-01-SUMMARY.md, 06-02-SUMMARY.md, 06-03-SUMMARY.md, 06-04-SUMMARY.md
 started: 2026-06-18T12:00:00Z
-updated: 2026-06-18T12:45:00Z
+updated: 2026-06-18T13:00:00Z
 ---
 
 ## Current Test
@@ -70,10 +70,16 @@ blocked: 0
   reason: "User reported: saving is automatically saving to localStorage on each keystroke, no any UI indicator that saving was done, no save button (only reset to demo defaults). a subtle muted is completely non-sense text block [Image 1] it is changing only on page or settings section change, not on change/save. it is appeared only when the workspace setting is different from the defaults, and disappears after reset to defaults (and route change)"
   severity: major
   test: 6
-  root_cause: ""
-  artifacts: []
-  missing: []
-  debug_session: ""
+  root_cause: "GlobalDemoContextLabel only subscribes to the storage event (cross-tab), missing the custom leadops-workspace-preferences-change event dispatched by the save function; component renders a plain <span> with muted text classes instead of badge/pill styling."
+  artifacts:
+    - path: "src/components/dashboard/global-demo-context-label.tsx"
+      issue: "Missing event listener for custom localStorage change event; plain span instead of badge"
+    - path: "src/lib/settings/workspace-preferences.ts"
+      issue: "Dispatches custom event but listener not connected"
+  missing:
+    - "Subscribe to leadops-workspace-preferences-change event in GlobalDemoContextLabel"
+    - "Replace plain span with badge/pill styling using existing CSS patterns"
+  debug_session: ".planning/debug/global-demo-context-label.md"
   
 - truth: "Open assistant panel, click a preset suggestion chip. The active chip should show a small spinner inside while preserving the chip label. All other chips should be disabled during execution. After preset completes, chips should return to normal persistent state."
   status: failed
@@ -90,7 +96,11 @@ blocked: 0
   reason: "User reported: no hover transitions"
   severity: cosmetic
   test: 8
-  root_cause: ""
-  artifacts: []
-  missing: []
-  debug_session: ""
+  root_cause: "The .settings-faq-card CSS class lacks both a transition property and a :hover rule — the hover transitions were never implemented for these surfaces."
+  artifacts:
+    - path: "app/globals.css"
+      issue: "Missing transition and :hover rule for .settings-faq-card"
+  missing:
+    - "Add transition: background 140ms ease, border-color 140ms ease to .settings-faq-card"
+    - "Add .settings-faq-card:hover { background: hsl(var(--muted) / 0.55); }"
+  debug_session: ".planning/debug/hover-transitions.md"
