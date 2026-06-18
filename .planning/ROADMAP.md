@@ -6,14 +6,14 @@
 
 ## Phase Summary
 
-| Phase | Name                                               | Requirements                                    | Goal                                            |
-| ----- | -------------------------------------------------- | ----------------------------------------------- | ----------------------------------------------- |
-| 1     | 3/3                                                | Complete                                        | 2026-06-08                                      |
-| 2     | 3/3                                                | Complete                                        | 2026-06-08                                      |
-| 3     | Portfolio Packaging And Deployment                 | ACCESS-02, ACCESS-03, PACK-01, PACK-02, PACK-04 | Demo is documented, checked, and ready to share |
-| 4     | Workspace Settings, Help, And Release Metadata     | SET-01, SET-02, SET-03, SET-04, SET-05          | 2026-06-10                                      |
-| 5     | Assistant Demo Controls And Response Components    | ACCESS-03, SAFE-02, SAFE-03, SAFE-04            | 2026-06-11                                      |
-| 6     | 4/4 | Complete   | 2026-06-17 |
+| Phase | Name                                            | Requirements                                    | Goal                                            |
+| ----- | ----------------------------------------------- | ----------------------------------------------- | ----------------------------------------------- |
+| 1     | 3/3                                             | Complete                                        | 2026-06-08                                      |
+| 2     | 3/3                                             | Complete                                        | 2026-06-08                                      |
+| 3     | Portfolio Packaging And Deployment              | ACCESS-02, ACCESS-03, PACK-01, PACK-02, PACK-04 | Demo is documented, checked, and ready to share |
+| 4     | Workspace Settings, Help, And Release Metadata  | SET-01, SET-02, SET-03, SET-04, SET-05          | 2026-06-10                                      |
+| 5     | Assistant Demo Controls And Response Components | ACCESS-03, SAFE-02, SAFE-03, SAFE-04            | 2026-06-11                                      |
+| 6     | 4/4                                             | Complete                                        | 2026-06-17                                      |
 
 ## Phases
 
@@ -174,9 +174,9 @@ Plans:
 
 **Gap Closure** _(UAT diagnosis fixes)_
 
-- [ ] 06-GAP-01 — Fix GlobalDemoContextLabel event subscription and badge styling
-- [ ] 06-GAP-02 — Fix assistant chips loading state visibility
-- [ ] 06-GAP-03 — Add hover transitions to FAQ cards
+- [x] 06-GAP-01 — Fix GlobalDemoContextLabel event subscription and badge styling
+- [x] 06-GAP-02 — Fix assistant chips loading state visibility
+- [x] 06-GAP-03 — Add hover transitions to FAQ cards
 
 ---
 
