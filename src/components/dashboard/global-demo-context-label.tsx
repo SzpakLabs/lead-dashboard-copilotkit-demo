@@ -27,8 +27,13 @@ function getDemoContextServerSnapshot(): string | null {
 
 function subscribeToDemoContext(callback: () => void) {
   window.addEventListener("storage", callback);
+  window.addEventListener("leadops-workspace-preferences-change", callback);
   return () => {
     window.removeEventListener("storage", callback);
+    window.removeEventListener(
+      "leadops-workspace-preferences-change",
+      callback
+    );
   };
 }
 
@@ -42,7 +47,7 @@ export function GlobalDemoContextLabel() {
   if (!label) return null;
 
   return (
-    <span className="text-[11px] font-medium text-muted-foreground/70">
+    <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-muted/50 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
       {label}
     </span>
   );
