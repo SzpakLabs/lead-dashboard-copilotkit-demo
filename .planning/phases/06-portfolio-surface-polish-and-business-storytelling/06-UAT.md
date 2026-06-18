@@ -3,7 +3,7 @@ status: diagnosed
 phase: 06-portfolio-surface-polish-and-business-storytelling
 source: 06-01-SUMMARY.md, 06-02-SUMMARY.md, 06-03-SUMMARY.md, 06-04-SUMMARY.md
 started: 2026-06-18T12:00:00Z
-updated: 2026-06-18T13:05:00Z
+updated: 2026-06-18T13:10:00Z
 ---
 
 ## Current Test
@@ -86,16 +86,16 @@ blocked: 0
   reason: "User reported: on chip click displays only text from the chip and 'thinking' pulsing dot. no small (or any other) spinner (but maybe thinking dot is a spinner?). no disabled other chips (just no chips). after complete the 'chips block' is appending the assistant chat after previous response message (but the 'chips block' is in normal state)"
   severity: major
   test: 7
-  root_cause: "CopilotPopup hides the welcome screen (which contains the chips) when a message is sent, causing chips to disappear instead of being disabled. The spinner may not be visible because the welcome screen is replaced by chat view."
+  root_cause: "CopilotKit v2's CopilotChatView hardcodes hasSuggestions = !isRunning && ... which unmounts the entire suggestion view (including our spinner and disabled-chip logic) whenever the agent is running, causing all three UAT symptoms."
   artifacts:
     - path: "src/components/assistant/assistant-opener.tsx"
-      issue: "Spinner condition may be correct but welcome screen hidden by CopilotPopup"
-    - path: "src/components/assistant/assistant-panel.tsx"
-      issue: "CopilotPopup likely hides welcomeScreen when messages exist"
+      issue: "Spinner logic correct but component unmounted during execution"
+    - path: "node_modules/@copilotkit/react-core/dist/v2/index.umd.js"
+      issue: "CopilotChatView hardcodes hasSuggestions = !isRunning && ..."
   missing:
-    - "Ensure chips remain visible (disabled) during execution by modifying CopilotPopup behavior"
-    - "Ensure spinner is visible inside active chip (check pendingMessage propagation)"
-    - "Ensure chips block returns to original position after response"
+    - "Bypass CopilotKit's suggestion system entirely"
+    - "Render AssistantOpener directly in panel layout outside CopilotPopup's slot"
+    - "Use useAgent to track loading state independently"
   debug_session: ".planning/debug/assistant-chips-loading.md"
   
 - truth: "All Help/About surfaces should use existing Tailwind/ops-* classes, thin borders for cards, subtle hover transitions, and follow existing dark mode patterns. No new design system elements should be introduced."
