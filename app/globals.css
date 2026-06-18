@@ -624,6 +624,13 @@ html[data-theme="dark"] .ops-console {
   display: grid;
   gap: 0.7rem;
   padding: 0.95rem;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease;
+}
+
+.settings-faq-card:hover {
+  background: hsl(var(--muted) / 0.55);
 }
 
 .settings-detail-list,
