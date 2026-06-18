@@ -11,12 +11,10 @@ import {
   CopilotChatMessageView,
   CopilotPopup,
   CopilotChatInput,
-  CopilotChatSuggestionView,
   CopilotChatUserMessage,
   UseAgentUpdate,
   useConfigureSuggestions,
   type CopilotChatInputProps,
-  type CopilotChatSuggestionViewProps,
   useDefaultRenderTool,
   useAgent,
   useCopilotKit,
@@ -122,31 +120,6 @@ export function AssistantPanel({
         return <AssistantInput {...props} presetOnly={presetOnly} />;
       }, CopilotChatInput),
     [presetOnly]
-  );
-  const suggestionViewSlot = useMemo(
-    () =>
-      Object.assign(function AssistantSuggestionViewSlot(
-        props: CopilotChatSuggestionViewProps
-      ) {
-        return (
-          <AssistantSuggestions
-            {...props}
-            featuredPreset={featuredPreset}
-            onPresetPendingChange={setPendingPresetMessage}
-            pendingPresetMessage={pendingPresetMessage}
-            presetOnly={presetOnly}
-            scopeLabel={visibleScope.label}
-            subtitle={getPresetCapabilitySentence(visibleScope.surface)}
-          />
-        );
-      }, CopilotChatSuggestionView),
-    [
-      featuredPreset,
-      pendingPresetMessage,
-      presetOnly,
-      visibleScope.label,
-      visibleScope.surface
-    ]
   );
   const messageViewSlot = useMemo(
     () =>
@@ -334,34 +307,49 @@ export function AssistantPanel({
   });
 
   return (
-    <CopilotPopup
-      agentId="default"
-      attachments={{ enabled: false }}
-      className="ops-copilot-popup"
-      clickOutsideToClose
-      defaultOpen={false}
-      height={640}
-      input={inputSlot}
-      messageView={messageViewSlot}
-      suggestionView={suggestionViewSlot}
-      welcomeScreen={({ input, suggestionView }) => (
-        <div className="ops-copilot-welcome">
-          <div className="ops-copilot-welcome-body">{suggestionView}</div>
-          <div className="ops-copilot-welcome-input">{input}</div>
-        </div>
-      )}
-      width={420}
-      labels={{
-        chatInputPlaceholder: presetOnly
-          ? demoAssistantInputCopy
-          : "Ask about leads, reports, or follow-ups...",
-        chatToggleCloseLabel: "Close lead assistant",
-        chatToggleOpenLabel: "Open lead assistant",
-        modalHeaderTitle: "Lead assistant",
-        welcomeMessageText:
-          "Use the route-aware prompts to inspect leads, schedules, reports, or previewed edits."
-      }}
-    />
+    <>
+      <AssistantSuggestions
+        featuredPreset={featuredPreset}
+        onPresetPendingChange={setPendingPresetMessage}
+        pendingPresetMessage={pendingPresetMessage}
+        presetOnly={presetOnly}
+        scopeLabel={visibleScope.label}
+        subtitle={getPresetCapabilitySentence(visibleScope.surface)}
+        suggestions={suggestions}
+      />
+      <CopilotPopup
+        agentId="default"
+        attachments={{ enabled: false }}
+        className="ops-copilot-popup"
+        clickOutsideToClose
+        defaultOpen={false}
+        height={640}
+        input={inputSlot}
+        messageView={messageViewSlot}
+        welcomeScreen={({ input }) => (
+          <div className="ops-copilot-welcome">
+            <div className="ops-copilot-welcome-body">
+              <p className="text-sm text-muted-foreground">
+                Use the route-aware prompts to inspect leads, schedules,
+                reports, or previewed edits.
+              </p>
+            </div>
+            <div className="ops-copilot-welcome-input">{input}</div>
+          </div>
+        )}
+        width={420}
+        labels={{
+          chatInputPlaceholder: presetOnly
+            ? demoAssistantInputCopy
+            : "Ask about leads, reports, or follow-ups...",
+          chatToggleCloseLabel: "Close lead assistant",
+          chatToggleOpenLabel: "Open lead assistant",
+          modalHeaderTitle: "Lead assistant",
+          welcomeMessageText:
+            "Use the route-aware prompts to inspect leads, schedules, reports, or previewed edits."
+        }}
+      />
+    </>
   );
 }
 
@@ -373,13 +361,14 @@ function AssistantSuggestions({
   scopeLabel,
   subtitle,
   suggestions
-}: CopilotChatSuggestionViewProps & {
-  featuredPreset: ReturnType<typeof getDemoPresetSuggestions>[number] | null;
+}: {
+  featuredPreset: DemoPresetSuggestion | null;
   onPresetPendingChange: (message: string | null) => void;
   pendingPresetMessage: string | null;
   presetOnly: boolean;
   scopeLabel: string;
   subtitle: string;
+  suggestions: DemoPresetSuggestion[];
 }) {
   const { copilotkit } = useCopilotKit();
   const { agent } = useAgent({
@@ -387,29 +376,10 @@ function AssistantSuggestions({
     updates: [UseAgentUpdate.OnRunStatusChanged]
   });
   const isLoading = Boolean(agent?.isRunning);
-  const presetSuggestions: DemoPresetSuggestion[] = suggestions
-    .map((suggestion) => {
-      const token = parseDemoPresetTransportMessage(suggestion.message);
-      const preset = token ? getDemoPresetById(token.presetId) : null;
-
-      if (!token || !preset) {
-        return null;
-      }
-
-      return {
-        id: preset.id,
-        group: preset.group,
-        message: suggestion.message,
-        title: suggestion.title
-      };
-    })
-    .filter(
-      (suggestion): suggestion is DemoPresetSuggestion => suggestion !== null
-    );
   const pendingTitle =
     pendingPresetMessage === null
       ? null
-      : (presetSuggestions.find(
+      : (suggestions.find(
           (suggestion) => suggestion.message === pendingPresetMessage
         )?.title ?? "Suggested prompt");
 
@@ -437,7 +407,7 @@ function AssistantSuggestions({
       presetOnly={presetOnly}
       scopeLabel={scopeLabel}
       subtitle={subtitle}
-      suggestions={presetSuggestions}
+      suggestions={suggestions}
     />
   );
 }
