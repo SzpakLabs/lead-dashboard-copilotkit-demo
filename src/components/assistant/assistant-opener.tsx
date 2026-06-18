@@ -66,7 +66,7 @@ export function AssistantOpener({
             Featured prompt
           </p>
           <button
-            className="mt-2 inline-flex items-center gap-2 rounded-full border border-border/70 bg-background px-3 py-2 text-sm font-medium text-foreground transition hover:border-foreground/30"
+            className="mt-2 inline-flex items-center gap-2 rounded-full border border-border/70 bg-background px-3 py-2 text-sm font-medium text-foreground transition-colors hover:border-foreground/30 disabled:pointer-events-none disabled:opacity-50"
             disabled={hasPending || isLoading}
             onClick={() => onPresetClickAction(featuredPreset.message)}
             type="button"
@@ -94,7 +94,7 @@ export function AssistantOpener({
               <div className="flex flex-wrap gap-2">
                 {groupSuggestions.map((suggestion) => (
                   <button
-                    className="rounded-full border border-border/70 bg-background px-3 py-2 text-xs font-medium text-foreground transition hover:border-foreground/30"
+                    className="rounded-full border border-border/70 bg-background px-3 py-2 text-xs font-medium text-foreground transition-colors hover:border-foreground/30 disabled:pointer-events-none disabled:opacity-50"
                     disabled={hasPending || isLoading}
                     key={suggestion.id}
                     onClick={() => onPresetClickAction(suggestion.message)}
