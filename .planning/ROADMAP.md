@@ -146,7 +146,7 @@ Plans:
 **Goal:** Make the Phase 4 Help/About/settings-adjacent portfolio surfaces feel more polished, scannable, and business-readable without pretending to be production admin.
 **Requirements**: None mapped (polish/UI phase driven by CONTEXT.md decisions D-01 through D-33)
 **Depends on:** Phase 4
-**Plans:** 4/4 plans complete
+**Plans:** 4/4 plans complete + 3 gap closure plans
 
 **Success Criteria:**
 
@@ -171,6 +171,12 @@ Plans:
 **Wave 3** _(blocked on Wave 2 completion)_
 
 - [x] 06-04 — Verification and final checks
+
+**Gap Closure** _(UAT diagnosis fixes)_
+
+- [ ] 06-GAP-01 — Fix GlobalDemoContextLabel event subscription and badge styling
+- [ ] 06-GAP-02 — Fix assistant chips loading state visibility
+- [ ] 06-GAP-03 — Add hover transitions to FAQ cards
 
 ---
 

@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: Phase 06 complete
-last_updated: "2026-06-17T23:33:50.384Z"
+status: Phase 06 gap closure in progress
+last_updated: "2026-06-18T12:00:00Z"
 progress:
   total_phases: 6
   completed_phases: 6
-  total_plans: 19
+  total_plans: 22
   completed_plans: 19
-  percent: 100
+  percent: 86
 ---
 
 # State
@@ -33,7 +33,9 @@ Phase 4 UAT also recorded non-blocking future-scope follow-ups. The main deferre
 
 Phase 5 execution and UAT are complete. The assistant now uses a centralized preset catalog, server-enforced preset-only guardrails when configured, route-aware popup opener copy, and compact read-only lead/calendar/summary components. Suggestion chips persist after responses (`available: "always"`). Verification evidence is recorded in `.planning/phases/05-assistant-demo-controls-and-response-components/05-VERIFICATION.md`. UAT recorded in `.planning/phases/05-assistant-demo-controls-and-response-components/05-UAT.md` (5/5 pass).
 
-Phase 6 planning is complete. 4 plans cover Help panel polish, About panel architecture snapshot + comparison table, AppShell global demo context label, and assistant chips loading state. Ready for execution.
+Phase 6 planning is complete. 4 plans cover Help panel polish, About panel architecture snapshot + comparison table, AppShell global demo context label, and assistant chips loading state. Execution complete.
+
+Phase 6 UAT diagnosed 3 gaps (1 major: GlobalDemoContextLabel event + badge styling, 1 major: assistant chips loading state visibility, 1 cosmetic: FAQ card hover transitions). Gap closure plans created: 06-GAP-01, 06-GAP-02, 06-GAP-03.
 
 ## Active Roadmap
 
@@ -63,4 +65,4 @@ Phase 6 planning is complete. 4 plans cover Help panel polish, About panel archi
 
 ## Next Command
 
-`$gsd-execute-phase 6`
+`$gsd-execute-phase 6` (gap closure: 06-GAP-01, 06-GAP-02, 06-GAP-03)
