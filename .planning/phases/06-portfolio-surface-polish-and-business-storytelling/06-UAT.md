@@ -1,9 +1,9 @@
 ---
-status: complete
+status: diagnosed
 phase: 06-portfolio-surface-polish-and-business-storytelling
 source: 06-01-SUMMARY.md, 06-02-SUMMARY.md, 06-03-SUMMARY.md, 06-04-SUMMARY.md
 started: 2026-06-18T12:00:00Z
-updated: 2026-06-18T18:45:00Z
+updated: 2026-06-18T18:55:00Z
 ---
 
 ## Current Test
@@ -92,27 +92,23 @@ blocked: 0
   reason: "User reported: the active chip shows a small spinner, but the layout is broken. chips block shows forever above the header"
   severity: major
   test: 7
-  root_cause: "CopilotKit v2's CopilotChatView hardcodes hasSuggestions = !isRunning && ... which unmounts the entire suggestion view (including our spinner and disabled-chip logic) whenever the agent is running, causing all three UAT symptoms."
+  root_cause: "AssistantSuggestions renders a <section> in normal document flow as a sibling BEFORE CopilotPopup (which is fixed-positioned). The section sits above the header because CopilotPopup's fixed positioning doesn't affect document flow."
   artifacts:
-  - path: "src/components/assistant/assistant-opener.tsx"
-    issue: "Spinner logic correct but component unmounted during execution"
-  - path: "node_modules/@copilotkit/react-core/dist/v2/index.umd.js"
-    issue: "CopilotChatView hardcodes hasSuggestions = !isRunning && ..."
-    missing:
-  - "Bypass CopilotKit's suggestion system entirely"
-  - "Render AssistantOpener directly in panel layout outside CopilotPopup's slot"
-  - "Use useAgent to track loading state independently"
-    debug_session: ".planning/debug/assistant-chips-loading.md"
+  - path: "src/components/assistant/assistant-panel.tsx"
+    issue: "AssistantSuggestions rendered as sibling before CopilotPopup, causing document flow regression"
+  missing:
+  - "Move AssistantSuggestions back inside CopilotPopup's layout tree or reposition as fixed/absolute"
+    debug_session: ".planning/debug/assistant-chips-layout-regression.md"
 - truth: "All Help/About surfaces should use existing Tailwind/ops-\* classes, thin borders for cards, subtle hover transitions, and follow existing dark mode patterns. No new design system elements should be introduced."
   status: failed
   reason: "User reported: hover on dark mode is visible, but hover on light mode is not (too small difference, almost unseen)"
   severity: cosmetic
   test: 8
-  root_cause: "The .settings-faq-card CSS class lacks both a transition property and a :hover rule — the hover transitions were never implemented for these surfaces."
+  root_cause: "The hover hsl(var(--muted) / 0.55) produces only 2.3% effective lightness difference against the 96%-light card base in light mode — the 0.55 alpha nearly cancels out the already-small 5% gap between --ops-surface and --muted."
   artifacts:
   - path: "app/globals.css"
-    issue: "Missing transition and :hover rule for .settings-faq-card"
-    missing:
-  - "Add transition: background 140ms ease, border-color 140ms ease to .settings-faq-card"
-  - "Add .settings-faq-card:hover { background: hsl(var(--muted) / 0.55); }"
-    debug_session: ".planning/debug/hover-transitions.md"
+    issue: "Hover color alpha too low for light mode contrast"
+  missing:
+  - "Increase hover alpha from 0.55 to 0.85 for light mode"
+  - "Optionally add border-color change on hover for zero-cost visual supplement"
+  debug_session: ".planning/debug/hover-contrast-light-mode.md"
