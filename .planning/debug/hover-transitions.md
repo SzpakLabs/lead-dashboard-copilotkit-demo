@@ -31,6 +31,7 @@ The `.settings-faq-card` CSS class (used by both Help and About panels) has **no
 Other card-like elements in the same file DO have transitions:
 
 - `.settings-item-row` (lines 766-770):
+
   ```css
   transition:
     background 140ms ease,
@@ -56,6 +57,7 @@ Other card-like elements in the same file DO have transitions:
 Add to `.settings-faq-card` in `globals.css`:
 
 1. **Transition property** — match the `settings-item-row` pattern:
+
    ```css
    transition:
      background 140ms ease,

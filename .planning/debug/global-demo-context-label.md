@@ -1,6 +1,7 @@
 # Debug: GlobalDemoContextLabel doesn't update after save
 
 ## Bug Summary
+
 The workspace demo context label in the AppShell header doesn't update immediately after saving workspace preferences in Settings. It only updates on route/section change. Additionally, it renders as plain text instead of a subtle badge.
 
 ## Root Cause Analysis
@@ -24,7 +25,10 @@ Meanwhile, `workspace-settings-panel.tsx:256-261` dispatches a **custom** event 
 
 ```tsx
 function persistWorkspacePreferences(preferences: WorkspacePreferences) {
-  window.localStorage.setItem(workspacePreferencesStorageKey, serializeWorkspacePreferences(preferences));
+  window.localStorage.setItem(
+    workspacePreferencesStorageKey,
+    serializeWorkspacePreferences(preferences)
+  );
   window.dispatchEvent(new Event("leadops-workspace-preferences-change"));
 }
 ```
@@ -74,7 +78,10 @@ function subscribeToDemoContext(callback: () => void) {
   window.addEventListener("leadops-workspace-preferences-change", callback);
   return () => {
     window.removeEventListener("storage", callback);
-    window.removeEventListener("leadops-workspace-preferences-change", callback);
+    window.removeEventListener(
+      "leadops-workspace-preferences-change",
+      callback
+    );
   };
 }
 ```
@@ -92,6 +99,7 @@ return (
 ```
 
 ## Files Involved
+
 - `src/components/dashboard/global-demo-context-label.tsx` — component + subscription
 - `src/components/settings/workspace-settings-panel.tsx:256-261` — persist function dispatches custom event
 - `src/components/dashboard/app-shell.tsx:106` — label placement in header

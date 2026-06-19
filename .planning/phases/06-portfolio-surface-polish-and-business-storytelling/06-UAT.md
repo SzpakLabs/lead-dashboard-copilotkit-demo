@@ -1,9 +1,9 @@
 ---
-status: diagnosed
+status: gap_closure_complete
 phase: 06-portfolio-surface-polish-and-business-storytelling
 source: 06-01-SUMMARY.md, 06-02-SUMMARY.md, 06-03-SUMMARY.md, 06-04-SUMMARY.md
 started: 2026-06-18T12:00:00Z
-updated: 2026-06-18T18:55:00Z
+updated: 2026-06-18T19:00:00Z
 ---
 
 ## Current Test
@@ -51,7 +51,7 @@ severity: major
 
 ### 8. Visual Style Consistency
 
-expected: All Help/About surfaces should use existing Tailwind/ops-* classes, thin borders for cards, subtle hover transitions, and follow existing dark mode patterns. No new design system elements should be introduced.
+expected: All Help/About surfaces should use existing Tailwind/ops-\* classes, thin borders for cards, subtle hover transitions, and follow existing dark mode patterns. No new design system elements should be introduced.
 result: issue
 reported: "hover on dark mode is visible, but hover on light mode is not (too small difference, almost unseen)"
 severity: cosmetic
@@ -96,7 +96,7 @@ blocked: 0
   artifacts:
   - path: "src/components/assistant/assistant-panel.tsx"
     issue: "AssistantSuggestions rendered as sibling before CopilotPopup, causing document flow regression"
-  missing:
+    missing:
   - "Move AssistantSuggestions back inside CopilotPopup's layout tree or reposition as fixed/absolute"
     debug_session: ".planning/debug/assistant-chips-layout-regression.md"
 - truth: "All Help/About surfaces should use existing Tailwind/ops-\* classes, thin borders for cards, subtle hover transitions, and follow existing dark mode patterns. No new design system elements should be introduced."
@@ -108,7 +108,7 @@ blocked: 0
   artifacts:
   - path: "app/globals.css"
     issue: "Hover color alpha too low for light mode contrast"
-  missing:
+    missing:
   - "Increase hover alpha from 0.55 to 0.85 for light mode"
   - "Optionally add border-color change on hover for zero-cost visual supplement"
-  debug_session: ".planning/debug/hover-contrast-light-mode.md"
+    debug_session: ".planning/debug/hover-contrast-light-mode.md"

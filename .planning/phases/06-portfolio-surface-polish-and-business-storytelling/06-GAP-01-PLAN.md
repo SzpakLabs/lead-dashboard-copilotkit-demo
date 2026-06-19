@@ -70,7 +70,10 @@ function subscribeToDemoContext(callback: () => void) {
   window.addEventListener("leadops-workspace-preferences-change", callback);
   return () => {
     window.removeEventListener("storage", callback);
-    window.removeEventListener("leadops-workspace-preferences-change", callback);
+    window.removeEventListener(
+      "leadops-workspace-preferences-change",
+      callback
+    );
   };
 }
 ```
@@ -88,7 +91,7 @@ function subscribeToDemoContext(callback: () => void) {
 - Badge has background, border, border-radius, and appropriate font size
 - Badge uses muted colors per D-27 (visually secondary)
 - Badge text is readable in both light and dark mode
-- No new CSS classes added (use existing Tailwind utilities or ops-* patterns)
+- No new CSS classes added (use existing Tailwind utilities or ops-\* patterns)
 
 **action:**
 

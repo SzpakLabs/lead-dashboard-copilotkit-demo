@@ -80,7 +80,9 @@ Add subtle hover transitions to FAQ cards in the Help/About settings panels to m
   display: grid;
   gap: 0.7rem;
   padding: 0.95rem;
-  transition: background 140ms ease, border-color 140ms ease;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease;
 }
 ```
 
