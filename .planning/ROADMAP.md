@@ -177,6 +177,8 @@ Plans:
 - [x] 06-GAP-01 — Fix GlobalDemoContextLabel event subscription and badge styling
 - [x] 06-GAP-02 — Fix assistant chips loading state visibility
 - [x] 06-GAP-03 — Add hover transitions to FAQ cards
+- [x] 06-GAP-04 — Fix assistant chips layout regression
+- [x] 06-GAP-05 — Fix hover contrast in light mode
 
 ---
 
