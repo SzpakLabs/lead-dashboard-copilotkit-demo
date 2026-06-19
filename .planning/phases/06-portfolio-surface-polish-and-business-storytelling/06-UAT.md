@@ -1,9 +1,9 @@
 ---
-status: gap_closure_complete
+status: complete
 phase: 06-portfolio-surface-polish-and-business-storytelling
-source: 06-01-SUMMARY.md, 06-02-SUMMARY.md, 06-03-SUMMARY.md, 06-04-SUMMARY.md
+source: 06-01-SUMMARY.md, 06-02-SUMMARY.md, 06-03-SUMMARY.md, 06-04-SUMMARY.md, 06-GAP-01-SUMMARY.md, 06-GAP-02-SUMMARY.md, 06-GAP-03-SUMMARY.md, 06-GAP-04-SUMMARY.md, 06-GAP-05-SUMMARY.md
 started: 2026-06-18T12:00:00Z
-updated: 2026-06-18T19:00:00Z
+updated: 2026-06-19T02:45:00Z
 ---
 
 ## Current Test
@@ -88,26 +88,28 @@ blocked: 0
   - "Replace plain span with badge/pill styling using existing CSS patterns"
     debug_session: ".planning/debug/global-demo-context-label.md"
 - truth: "Open assistant panel, click a preset suggestion chip. The active chip should show a small spinner inside while preserving the chip label. All other chips should be disabled during execution. After preset completes, chips should return to normal persistent state."
-  status: failed
-  reason: "User reported: the active chip shows a small spinner, but the layout is broken. chips block shows forever above the header"
+  status: fixed
+  reason: "Fixed by moving AssistantSuggestions inside CopilotPopup's welcomeScreen slot (GAP-04)"
   severity: major
   test: 7
   root_cause: "AssistantSuggestions renders a <section> in normal document flow as a sibling BEFORE CopilotPopup (which is fixed-positioned). The section sits above the header because CopilotPopup's fixed positioning doesn't affect document flow."
   artifacts:
   - path: "src/components/assistant/assistant-panel.tsx"
     issue: "AssistantSuggestions rendered as sibling before CopilotPopup, causing document flow regression"
+    fixed_by: "06-GAP-04-PLAN.md"
     missing:
   - "Move AssistantSuggestions back inside CopilotPopup's layout tree or reposition as fixed/absolute"
     debug_session: ".planning/debug/assistant-chips-layout-regression.md"
 - truth: "All Help/About surfaces should use existing Tailwind/ops-\* classes, thin borders for cards, subtle hover transitions, and follow existing dark mode patterns. No new design system elements should be introduced."
-  status: failed
-  reason: "User reported: hover on dark mode is visible, but hover on light mode is not (too small difference, almost unseen)"
+  status: fixed
+  reason: "Fixed by increasing hover alpha from 0.55 to 0.85 and adding border-color change (GAP-05)"
   severity: cosmetic
   test: 8
   root_cause: "The hover hsl(var(--muted) / 0.55) produces only 2.3% effective lightness difference against the 96%-light card base in light mode — the 0.55 alpha nearly cancels out the already-small 5% gap between --ops-surface and --muted."
   artifacts:
   - path: "app/globals.css"
     issue: "Hover color alpha too low for light mode contrast"
+    fixed_by: "06-GAP-05-PLAN.md"
     missing:
   - "Increase hover alpha from 0.55 to 0.85 for light mode"
   - "Optionally add border-color change on hover for zero-cost visual supplement"
