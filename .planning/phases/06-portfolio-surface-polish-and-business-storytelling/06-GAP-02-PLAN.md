@@ -71,11 +71,13 @@ Bypass CopilotKit's suggestion unmounting behavior by rendering the AssistantOpe
 **action:**
 
 1. In `assistant-panel.tsx`, remove the `suggestionView` slot from `CopilotPopup` props entirely. CopilotPopup should no longer own or conditionally render the suggestion view:
+
    ```diff
    - suggestionView={suggestionViewSlot}
    ```
 
 2. In `assistant-panel.tsx`, remove the `welcomeScreen` slot from `CopilotPopup` and replace it with a static welcome body that does NOT include `suggestionView`:
+
    ```diff
    - welcomeScreen={({ input, suggestionView }) => (
    -   <div className="ops-copilot-welcome">
@@ -96,6 +98,7 @@ Bypass CopilotKit's suggestion unmounting behavior by rendering the AssistantOpe
    ```
 
 3. In `assistant-panel.tsx`, render `AssistantSuggestions` as a sibling element BEFORE `CopilotPopup` in the return JSX. This places it outside CopilotKit's DOM ownership so it cannot be unmounted:
+
    ```tsx
    return (
      <>
@@ -114,6 +117,7 @@ Bypass CopilotKit's suggestion unmounting behavior by rendering the AssistantOpe
    ```
 
 4. In the `AssistantSuggestions` component, remove the `suggestions` prop (it currently receives suggestions from CopilotKit's slot system via `CopilotChatSuggestionViewProps`). Instead, accept the raw `DemoPresetSuggestion[]` array directly from the parent:
+
    ```tsx
    function AssistantSuggestions({
      featuredPreset,
@@ -131,7 +135,7 @@ Bypass CopilotKit's suggestion unmounting behavior by rendering the AssistantOpe
      scopeLabel: string;
      subtitle: string;
      suggestions: DemoPresetSuggestion[];
-   })
+   });
    ```
 
 5. In the `AssistantSuggestions` component, the `useAgent` hook already tracks loading state independently via `agent?.isRunning`. Verify this subscription works outside CopilotPopup's slot tree — if `useAgent` requires being inside `CopilotKit` provider scope, it will still work because the parent `AssistantPanel` is within that scope. If not, lift the `useAgent` call into `AssistantPanel` and pass `isLoading` as a prop.

@@ -3,6 +3,7 @@
 **Date:** 2026-06-18
 **Phase:** 6 UAT
 **Reported Symptoms:**
+
 1. On chip click displays only text from the chip and 'thinking' pulsing dot (no spinner inside chip)
 2. No disabled other chips (just no chips)
 3. After complete the 'chips block' is appending the assistant chat after previous response message (but the 'chips block' is in normal state)
@@ -10,6 +11,7 @@
 ## Investigation
 
 ### Files Examined
+
 - `src/components/assistant/assistant-opener.tsx`
 - `src/components/assistant/assistant-panel.tsx`
 - `src/lib/assistant/demo-presets.ts`
@@ -20,7 +22,11 @@
 **Smoking gun** — `node_modules/@copilotkit/react-core/dist/v2/index.umd.js:7228`:
 
 ```js
-const hasSuggestions = !isConnecting && !isRunning && Array.isArray(suggestions) && suggestions.length > 0;
+const hasSuggestions =
+  !isConnecting &&
+  !isRunning &&
+  Array.isArray(suggestions) &&
+  suggestions.length > 0;
 ```
 
 When `isRunning` is `true`, `hasSuggestions` becomes `false`, and `BoundSuggestionView` is set to `null` (line 7229-7234). The entire suggestion view — including our custom `AssistantOpener` with its spinner and disabled-chip logic — is **completely removed from the DOM**.
@@ -36,6 +42,7 @@ This single line causes all three symptoms:
 The "thinking" pulsing dot the user sees is NOT from our code — it's CopilotKit's built-in `intelligenceIndicator` or `cursor` rendering in `CopilotChatMessageView` (line 6748: `const showCursor = isRunning && lastMessage?.role !== "reasoning"`).
 
 **Our spinner code is correct but unreachable:**
+
 - `assistant-opener.tsx:103-109` — renders `<Loader2 className="size-3 animate-spin" />` when `pendingMessage === suggestion.message`
 - This code works fine for the featured preset (lines 75-79) and regular chips (lines 103-109), but the component is hidden before it can execute.
 
@@ -53,6 +60,7 @@ Our disabled styling at `assistant-opener.tsx:98` (`disabled={hasPending || isLo
 2. **Chat view** (when `messages.length > 0`): suggestions render **below the message list** in the scroll area (line 7244).
 
 After the first message is sent:
+
 - The welcome screen is replaced by the chat view (line 7251 condition fails).
 - When the agent finishes (`isRunning → false`), suggestions reappear but now in the chat scroll area below messages.
 - This makes the chips appear to "jump" below the assistant's response.
@@ -77,22 +85,26 @@ The `available: "always"` option (set at `assistant-panel.tsx:172`) only control
 Since the `isRunning` check is hardcoded in CopilotKit's `CopilotChatView` and cannot be overridden via props, the options are:
 
 **Option A: Render chips outside CopilotKit's suggestion slot**
+
 - Move the suggestion chips into a **separate component** rendered in the assistant panel layout (outside `CopilotPopup`'s suggestion slot).
 - Track pending/running state via `useAgent` as already done.
 - This gives full control over visibility during execution.
 - **Tradeoff:** Chips won't scroll with the chat or appear in the chat view after messages. They'd be pinned above or below the popup.
 
 **Option B: Use CopilotPopup's `children` render prop**
+
 - `CopilotChatView` passes through `children({ messageView, input, scrollView, suggestionView })` when `children` is provided (line 7293-7301).
 - But `suggestionView` in this path is still `BoundSuggestionView` which is `null` when running. So this doesn't help directly.
 
 **Option C: Keep chips in the CopilotPopup but manage visibility ourselves**
+
 - Continue using the `suggestionView` slot for initial rendering.
 - When `isRunning` is true, CopilotKit will hide the slot. Accept this for the scroll area.
 - Show a **separate loading indicator** (active preset name + spinner) in the welcome screen area or panel header that persists during execution.
 - After completion, chips reappear in the correct position.
 
 **Option D (recommended): Bypass `useConfigureSuggestions` entirely**
+
 - Don't register suggestions with CopilotKit at all.
 - Instead, render `AssistantOpener` directly in the `welcomeScreen` slot AND as a separate component in the panel header/footer area that persists during execution.
 - Use `useAgent` to track running state and manage the spinner/disabled behavior ourselves.
