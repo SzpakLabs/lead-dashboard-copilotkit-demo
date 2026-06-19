@@ -307,49 +307,43 @@ export function AssistantPanel({
   });
 
   return (
-    <>
-      <AssistantSuggestions
-        featuredPreset={featuredPreset}
-        onPresetPendingChange={setPendingPresetMessage}
-        pendingPresetMessage={pendingPresetMessage}
-        presetOnly={presetOnly}
-        scopeLabel={visibleScope.label}
-        subtitle={getPresetCapabilitySentence(visibleScope.surface)}
-        suggestions={suggestions}
-      />
-      <CopilotPopup
-        agentId="default"
-        attachments={{ enabled: false }}
-        className="ops-copilot-popup"
-        clickOutsideToClose
-        defaultOpen={false}
-        height={640}
-        input={inputSlot}
-        messageView={messageViewSlot}
-        welcomeScreen={({ input }) => (
-          <div className="ops-copilot-welcome">
-            <div className="ops-copilot-welcome-body">
-              <p className="text-sm text-muted-foreground">
-                Use the route-aware prompts to inspect leads, schedules,
-                reports, or previewed edits.
-              </p>
-            </div>
-            <div className="ops-copilot-welcome-input">{input}</div>
+    <CopilotPopup
+      agentId="default"
+      attachments={{ enabled: false }}
+      className="ops-copilot-popup"
+      clickOutsideToClose
+      defaultOpen={false}
+      height={640}
+      input={inputSlot}
+      messageView={messageViewSlot}
+      welcomeScreen={({ input }) => (
+        <div className="ops-copilot-welcome">
+          <div className="ops-copilot-welcome-body">
+            <AssistantSuggestions
+              featuredPreset={featuredPreset}
+              onPresetPendingChange={setPendingPresetMessage}
+              pendingPresetMessage={pendingPresetMessage}
+              presetOnly={presetOnly}
+              scopeLabel={visibleScope.label}
+              subtitle={getPresetCapabilitySentence(visibleScope.surface)}
+              suggestions={suggestions}
+            />
           </div>
-        )}
-        width={420}
-        labels={{
-          chatInputPlaceholder: presetOnly
-            ? demoAssistantInputCopy
-            : "Ask about leads, reports, or follow-ups...",
-          chatToggleCloseLabel: "Close lead assistant",
-          chatToggleOpenLabel: "Open lead assistant",
-          modalHeaderTitle: "Lead assistant",
-          welcomeMessageText:
-            "Use the route-aware prompts to inspect leads, schedules, reports, or previewed edits."
-        }}
-      />
-    </>
+          <div className="ops-copilot-welcome-input">{input}</div>
+        </div>
+      )}
+      width={420}
+      labels={{
+        chatInputPlaceholder: presetOnly
+          ? demoAssistantInputCopy
+          : "Ask about leads, reports, or follow-ups...",
+        chatToggleCloseLabel: "Close lead assistant",
+        chatToggleOpenLabel: "Open lead assistant",
+        modalHeaderTitle: "Lead assistant",
+        welcomeMessageText:
+          "Use the route-aware prompts to inspect leads, schedules, reports, or previewed edits."
+      }}
+    />
   );
 }
 

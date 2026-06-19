@@ -630,7 +630,8 @@ html[data-theme="dark"] .ops-console {
 }
 
 .settings-faq-card:hover {
-  background: hsl(var(--muted) / 0.55);
+  background: hsl(var(--muted) / 0.85);
+  border-color: hsl(var(--muted) / 0.3);
 }
 
 .settings-detail-list,
