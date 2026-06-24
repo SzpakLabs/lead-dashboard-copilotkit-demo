@@ -9,9 +9,10 @@ import {
 import { IntakeDrawer } from "@/components/leads/intake-drawer";
 import type { SourceOption } from "@/lib/domain/sources/manage-sources";
 import { cn } from "@/lib/utils";
-import { GlobalDemoContextLabel } from "./global-demo-context-label";
 import { GlobalLeadSearch } from "./global-lead-search";
 import { ThemeToggle } from "./theme-toggle";
+import { WorkspaceHeaderLine } from "./workspace-header-line";
+import { WorkspaceEffects } from "@/lib/settings/use-workspace-preferences";
 
 type AppShellSection = "console" | "calendar" | "settings" | "intake";
 
@@ -72,6 +73,7 @@ export function AppShell({
       data-density="comfortable"
       id="ops-app-shell"
     >
+      <WorkspaceEffects />
       <a className="ops-skip-link" href="#ops-main-content">
         Skip to lead workspace
       </a>
@@ -96,6 +98,7 @@ export function AppShell({
               {eyebrow}
             </p>
             <h1>{title}</h1>
+            <WorkspaceHeaderLine />
           </div>
           {assistantEnabled ? (
             <span className="ops-assistant-state">
@@ -103,7 +106,6 @@ export function AppShell({
               Assistant
             </span>
           ) : null}
-          <GlobalDemoContextLabel />
         </div>
 
         <nav className="ops-primary-nav" aria-label="Primary">
