@@ -32,27 +32,19 @@ export function AssistantOpener({
   const featuredPending = featuredPreset?.message === pendingMessage;
 
   return (
-    <section className="space-y-3 rounded-xl border border-border/60 bg-background/70 p-3">
-      <div className="space-y-1">
-        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground">
-          Working with: {scopeLabel}
-        </p>
-        <p className="text-sm text-foreground">{subtitle}</p>
+    <section className="ops-assistant-opener">
+      <div className="ops-assistant-opener-header">
+        <p className="ops-assistant-opener-scope">Working with: {scopeLabel}</p>
+        <p className="ops-assistant-opener-subtitle">{subtitle}</p>
         {presetOnly ? (
-          <p className="text-xs text-muted-foreground">
-            {demoAssistantIntroCopy}
-          </p>
+          <p className="ops-assistant-opener-note">{demoAssistantIntroCopy}</p>
         ) : null}
       </div>
 
       {pendingTitle ? (
-        <div className="space-y-2 rounded-xl border border-border/60 bg-background/85 p-3">
-          <div className="flex justify-end">
-            <div className="max-w-[88%] rounded-2xl bg-foreground px-3 py-2 text-sm text-background">
-              {pendingTitle}
-            </div>
-          </div>
-          <div className="rounded-2xl border border-border/60 bg-muted/45 px-3 py-2 text-sm text-muted-foreground">
+        <div className="ops-assistant-opener-pending">
+          <div className="ops-assistant-opener-pending-msg">{pendingTitle}</div>
+          <div className="ops-assistant-opener-pending-status">
             {isLoading
               ? "Assistant is preparing a response..."
               : "Waiting for the assistant response..."}
@@ -61,19 +53,17 @@ export function AssistantOpener({
       ) : null}
 
       {featuredPreset ? (
-        <div className="rounded-xl border border-border/60 bg-background/80 p-3">
-          <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground">
-            Featured prompt
-          </p>
+        <div className="ops-assistant-opener-featured">
+          <p className="ops-assistant-opener-group-label">Featured prompt</p>
           <button
-            className="mt-2 inline-flex items-center gap-2 rounded-full border border-border/70 bg-background px-3 py-2 text-sm font-medium text-foreground transition-colors hover:border-foreground/30 disabled:pointer-events-none disabled:opacity-50"
+            className="ops-assistant-opener-featured-btn"
             disabled={hasPending || isLoading}
             onClick={() => onPresetClickAction(featuredPreset.message)}
             type="button"
           >
             <Sparkles className="size-4" />
             {featuredPending ? (
-              <span className="inline-flex items-center gap-1.5">
+              <span className="ops-assistant-opener-loading">
                 <Loader2 className="size-3 animate-spin" />
                 {featuredPreset.title}
               </span>
@@ -85,23 +75,21 @@ export function AssistantOpener({
       ) : null}
 
       {groupedSuggestions.length > 0 ? (
-        <div className="space-y-3">
+        <div className="ops-assistant-opener-groups">
           {groupedSuggestions.map(([group, groupSuggestions]) => (
-            <div key={group} className="space-y-2">
-              <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground">
-                {group}
-              </p>
-              <div className="flex flex-wrap gap-2">
+            <div key={group} className="ops-assistant-opener-group">
+              <p className="ops-assistant-opener-group-label">{group}</p>
+              <div className="ops-assistant-opener-chips">
                 {groupSuggestions.map((suggestion) => (
                   <button
-                    className="rounded-full border border-border/70 bg-background px-3 py-2 text-xs font-medium text-foreground transition-colors hover:border-foreground/30 disabled:pointer-events-none disabled:opacity-50"
+                    className="ops-assistant-opener-chip"
                     disabled={hasPending || isLoading}
                     key={suggestion.id}
                     onClick={() => onPresetClickAction(suggestion.message)}
                     type="button"
                   >
                     {pendingMessage === suggestion.message ? (
-                      <span className="inline-flex items-center gap-1.5">
+                      <span className="ops-assistant-opener-loading">
                         <Loader2 className="size-3 animate-spin" />
                         {suggestion.title}
                       </span>
