@@ -177,6 +177,12 @@ function getProviderKeyName(provider: string) {
   return providerKeyNames[provider] ?? "COPILOTKIT_PROVIDER_API_KEY";
 }
 
+export function isUpworkSafeMode() {
+  return parseBooleanEnvironmentValue(
+    getAssistantEnvironmentValue("NEXT_PUBLIC_UPWORK_SAFE_MODE")
+  );
+}
+
 function parseBooleanEnvironmentValue(value: string | undefined | null) {
   if (!value) {
     return false;
