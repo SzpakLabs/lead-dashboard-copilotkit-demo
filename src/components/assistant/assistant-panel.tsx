@@ -9,15 +9,12 @@ import {
 } from "react";
 import {
   CopilotChatMessageView,
-  CopilotPopup,
+  CopilotSidebar,
   CopilotChatInput,
   CopilotChatUserMessage,
-  UseAgentUpdate,
   useConfigureSuggestions,
   type CopilotChatInputProps,
   useDefaultRenderTool,
-  useAgent,
-  useCopilotKit,
   useHumanInTheLoop,
   useRenderTool
 } from "@copilotkit/react-core/v2";
@@ -27,6 +24,9 @@ import {
   Check,
   Clock,
   ExternalLink,
+  Maximize2,
+  Minimize2,
+  PanelRight,
   Pencil,
   Search,
   TrendingUp,
@@ -38,7 +38,6 @@ import {
   AssistantLeadCard,
   AssistantLeadList
 } from "@/components/assistant/assistant-lead-card";
-import { AssistantOpener } from "@/components/assistant/assistant-opener";
 import {
   AssistantSummaryCard,
   buildLeadReportSummary,
@@ -72,30 +71,69 @@ import {
   demoAssistantInputCopy,
   getDemoPresetById,
   getDemoPresetSuggestions,
-  getFeaturedDemoPreset,
-  getPresetCapabilitySentence,
-  parseDemoPresetTransportMessage,
-  type DemoPresetSuggestion
+  parseDemoPresetTransportMessage
 } from "@/lib/assistant/demo-presets";
 
 type ToolStatus = "inProgress" | "executing" | "complete";
+
+type ViewMode = "compact" | "sidebar" | "fullscreen";
 
 type AssistantPanelProps = {
   activeSection: string;
   pageContext?: AssistantPageContext;
 };
 
+function AssistantModeToggle({
+  mode,
+  onModeChange
+}: {
+  mode: ViewMode;
+  onModeChange: (mode: ViewMode) => void;
+}) {
+  const modes: Array<{ value: ViewMode; icon: ReactNode; label: string }> = [
+    {
+      value: "compact",
+      icon: <Minimize2 className="size-3.5" />,
+      label: "Compact"
+    },
+    {
+      value: "sidebar",
+      icon: <PanelRight className="size-3.5" />,
+      label: "Sidebar"
+    },
+    {
+      value: "fullscreen",
+      icon: <Maximize2 className="size-3.5" />,
+      label: "Fullscreen"
+    }
+  ];
+
+  return (
+    <div className="ops-assistant-mode-toggle">
+      {modes.map((m) => (
+        <button
+          aria-label={m.label}
+          className={m.value === mode ? "is-active" : ""}
+          key={m.value}
+          onClick={() => onModeChange(m.value)}
+          type="button"
+        >
+          {m.icon}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function AssistantPanel({
   activeSection,
   pageContext = {}
 }: AssistantPanelProps) {
+  const [viewMode, setViewMode] = useState<ViewMode>("sidebar");
   const visibleScope = useMemo(
     () => getAssistantVisibleScope(activeSection, pageContext),
     [activeSection, pageContext]
   );
-  const [pendingPresetMessage, setPendingPresetMessage] = useState<
-    string | null
-  >(null);
   const presetOnly =
     process.env.NEXT_PUBLIC_DEMO_ASSISTANT_PRESET_ONLY === "true" ||
     process.env.NEXT_PUBLIC_DEMO_ASSISTANT_PRESET_ONLY === "1";
@@ -107,13 +145,6 @@ export function AssistantPanel({
       }),
     [visibleScope.leadId, visibleScope.surface]
   );
-  const featuredPreset = useMemo(() => {
-    const featured = getFeaturedDemoPreset(visibleScope.surface);
-
-    return (
-      suggestions.find((suggestion) => suggestion.id === featured?.id) ?? null
-    );
-  }, [suggestions, visibleScope.surface]);
   const inputSlot = useMemo(
     () =>
       Object.assign(function AssistantInputSlot(props: CopilotChatInputProps) {
@@ -307,102 +338,37 @@ export function AssistantPanel({
   });
 
   return (
-    <CopilotPopup
-      agentId="default"
-      attachments={{ enabled: false }}
-      className="ops-copilot-popup"
-      clickOutsideToClose
-      defaultOpen={false}
-      height={640}
-      input={inputSlot}
-      messageView={messageViewSlot}
-      welcomeScreen={({ input }) => (
-        <div className="ops-copilot-welcome">
-          <div className="ops-copilot-welcome-body">
-            <AssistantSuggestions
-              featuredPreset={featuredPreset}
-              onPresetPendingChange={setPendingPresetMessage}
-              pendingPresetMessage={pendingPresetMessage}
-              presetOnly={presetOnly}
-              scopeLabel={visibleScope.label}
-              subtitle={getPresetCapabilitySentence(visibleScope.surface)}
-              suggestions={suggestions}
-            />
-          </div>
-          <div className="ops-copilot-welcome-input">{input}</div>
-        </div>
-      )}
-      width={420}
-      labels={{
-        chatInputPlaceholder: presetOnly
-          ? demoAssistantInputCopy
-          : "Ask about leads, reports, or follow-ups...",
-        chatToggleCloseLabel: "Close lead assistant",
-        chatToggleOpenLabel: "Open lead assistant",
-        modalHeaderTitle: "Lead assistant",
-        welcomeMessageText:
-          "Use the route-aware prompts to inspect leads, schedules, reports, or previewed edits."
-      }}
-    />
-  );
-}
-
-function AssistantSuggestions({
-  featuredPreset,
-  onPresetPendingChange,
-  pendingPresetMessage,
-  presetOnly,
-  scopeLabel,
-  subtitle,
-  suggestions
-}: {
-  featuredPreset: DemoPresetSuggestion | null;
-  onPresetPendingChange: (message: string | null) => void;
-  pendingPresetMessage: string | null;
-  presetOnly: boolean;
-  scopeLabel: string;
-  subtitle: string;
-  suggestions: DemoPresetSuggestion[];
-}) {
-  const { copilotkit } = useCopilotKit();
-  const { agent } = useAgent({
-    agentId: "default",
-    updates: [UseAgentUpdate.OnRunStatusChanged]
-  });
-  const isLoading = Boolean(agent?.isRunning);
-  const pendingTitle =
-    pendingPresetMessage === null
-      ? null
-      : (suggestions.find(
-          (suggestion) => suggestion.message === pendingPresetMessage
-        )?.title ?? "Suggested prompt");
-
-  return (
-    <AssistantOpener
-      featuredPreset={featuredPreset}
-      isLoading={isLoading}
-      pendingMessage={pendingPresetMessage}
-      pendingTitle={pendingTitle}
-      onPresetClickAction={(message) => {
-        if (pendingPresetMessage || isLoading) {
-          return;
+    <>
+      <CopilotSidebar
+        agentId="default"
+        attachments={{ enabled: false }}
+        className={`ops-copilot-sidebar ops-copilot-mode-${viewMode}`}
+        defaultOpen={false}
+        width={
+          viewMode === "fullscreen"
+            ? "100vw"
+            : viewMode === "sidebar"
+              ? 480
+              : 380
         }
-
-        onPresetPendingChange(message);
-        agent?.addMessage({
-          content: message,
-          id: crypto.randomUUID(),
-          role: "user"
-        });
-        void copilotkit.runAgent({ agent }).finally(() => {
-          onPresetPendingChange(null);
-        });
-      }}
-      presetOnly={presetOnly}
-      scopeLabel={scopeLabel}
-      subtitle={subtitle}
-      suggestions={suggestions}
-    />
+        input={inputSlot}
+        messageView={messageViewSlot}
+        position="right"
+        labels={{
+          chatInputPlaceholder: presetOnly
+            ? demoAssistantInputCopy
+            : "Ask about leads, reports, or follow-ups...",
+          chatToggleCloseLabel: "Close lead assistant",
+          chatToggleOpenLabel: "Open lead assistant",
+          modalHeaderTitle: "Lead assistant",
+          welcomeMessageText:
+            "Use the route-aware prompts to inspect leads, schedules, reports, or previewed edits."
+        }}
+      />
+      <div className="ops-assistant-mode-controls">
+        <AssistantModeToggle mode={viewMode} onModeChange={setViewMode} />
+      </div>
+    </>
   );
 }
 
