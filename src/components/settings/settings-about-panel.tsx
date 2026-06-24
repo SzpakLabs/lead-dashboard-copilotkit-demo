@@ -1,4 +1,7 @@
-import { getAssistantPublicMetadata } from "@/lib/assistant/config";
+import {
+  getAssistantPublicMetadata,
+  isUpworkSafeMode
+} from "@/lib/assistant/config";
 
 const changelogItems = [
   "Phase 4 turns /settings into a single workspace hub with browser-local demo preferences, sources, help, and about sections.",
@@ -143,13 +146,18 @@ function StatusBadge({ status }: { status: ComparisonStatus }) {
 
 export function SettingsAboutPanel() {
   const metadata = getAssistantPublicMetadata();
+  const upworkSafe = isUpworkSafeMode();
   const metadataItems = [
+    ...(upworkSafe
+      ? []
+      : [
+          ["Developer", metadata.developerName],
+          ["Studio", metadata.studioName]
+        ]),
     ["Live demo", metadata.liveDemoUrl],
     ["Repository", metadata.repositoryUrl],
     ["Release label", metadata.releaseLabel],
-    ["Release context", metadata.releaseContext],
-    ["Developer", metadata.developerName],
-    ["Studio", metadata.studioName]
+    ["Release context", metadata.releaseContext]
   ].filter((item): item is [string, string] => Boolean(item[1]));
 
   return (
@@ -218,17 +226,27 @@ export function SettingsAboutPanel() {
         </article>
 
         <article className="settings-faq-card">
-          <strong>Developer contact</strong>
-          <ul className="settings-bullet-list">
-            <li>
-              Use the public repo link above for code review and project
-              context.
-            </li>
-            <li>
-              Use the live demo URL for walkthroughs, screenshots, and outreach
-              packaging.
-            </li>
-          </ul>
+          <strong>
+            {upworkSafe ? "Upwork review notice" : "Developer contact"}
+          </strong>
+          {upworkSafe ? (
+            <p className="text-sm text-muted-foreground">
+              This demo version is prepared for Upwork review. External contact
+              links are intentionally hidden. Please keep communication and
+              project discussion on Upwork until a contract is started.
+            </p>
+          ) : (
+            <ul className="settings-bullet-list">
+              <li>
+                Use the public repo link above for code review and project
+                context.
+              </li>
+              <li>
+                Use the live demo URL for walkthroughs, screenshots, and
+                outreach packaging.
+              </li>
+            </ul>
+          )}
         </article>
       </div>
 
