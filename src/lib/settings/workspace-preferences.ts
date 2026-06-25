@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const workspacePreferencesStorageKey = "leadops.workspace.preferences";
+export const workspacePreferencesCookieName = "leadops-workspace-preferences";
 
 const businessTypes = [
   "software-services",
@@ -62,6 +63,26 @@ export function serializeWorkspacePreferences(
   preferences: WorkspacePreferences
 ) {
   return JSON.stringify(workspacePreferencesSchema.parse(preferences));
+}
+
+export function serializeWorkspacePreferencesCookie(
+  preferences: WorkspacePreferences
+) {
+  return encodeURIComponent(serializeWorkspacePreferences(preferences));
+}
+
+export function readWorkspacePreferencesCookie(
+  value: string | null | undefined
+): WorkspacePreferences {
+  if (!value) {
+    return workspaceDefaults;
+  }
+
+  try {
+    return readWorkspacePreferences(decodeURIComponent(value));
+  } catch {
+    return workspaceDefaults;
+  }
 }
 
 function safeParseJson(value: string) {
