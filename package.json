@@ -13,6 +13,11 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "check": "bun run typecheck && bun run lint && bun run test && bun run format:check && bun run build",
+    "capture:assets": "node scripts/capture-demo-assets.mjs",
+    "capture:install-browsers": "playwright install chromium",
+    "deploy:portfolio": "node scripts/deploy-variants.mjs --only=portfolio",
+    "deploy:upwork": "node scripts/deploy-variants.mjs --only=upwork",
+    "deploy:variants": "node scripts/deploy-variants.mjs",
     "design:research": "node design-variants/run-lazyweb-research.mjs",
     "design:variants": "node design-variants/generate-redesign-worktrees.mjs",
     "design:screenshots": "node design-variants/capture-fullpage-screenshots.mjs",
@@ -57,6 +62,7 @@
     "tailwindcss": "^3.4.17",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
+    "playwright": "1.61.1",
     "vitest": "4.1.7"
   }
 }

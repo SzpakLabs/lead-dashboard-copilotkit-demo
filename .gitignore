@@ -11,6 +11,7 @@ coverage
 .design-variants/*
 .design-variants/legacy
 .playwright-mcp
+.tmp/
 .vercel
 .agents/skills/
 .kiro/skills/
