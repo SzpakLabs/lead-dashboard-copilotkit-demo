@@ -56,8 +56,16 @@ Assistant-off behavior is the default safe path. Assistant entry points stay hid
 ## Assistant States
 
 - Disabled: `LEAD_ASSISTANT_ENABLED=false` or no provider key. The app should still run cleanly on `/`, `/calendar`, and `/settings` without assistant entry points.
-- Preset-only public demo mode: `LEAD_ASSISTANT_ENABLED=true` plus a valid provider key, with `DEMO_ASSISTANT_PRESET_ONLY=true` and `NEXT_PUBLIC_DEMO_ASSISTANT_PRESET_ONLY=true`. The popup shows route-aware suggested prompts, free text is disabled in the UI, and invalid direct assistant requests are short-circuited with a canned fallback before model calls.
+- Preset-only public demo mode: `LEAD_ASSISTANT_ENABLED=true` plus a valid provider key, with `DEMO_ASSISTANT_PRESET_ONLY=true` and `NEXT_PUBLIC_DEMO_ASSISTANT_PRESET_ONLY=true`. The chat bubble opens a route-aware prompt deck, free text is disabled in the UI, and invalid direct assistant requests are short-circuited with a canned fallback before model calls.
 - Configured free-text mode: `LEAD_ASSISTANT_ENABLED=true` plus a valid provider key, with preset-only flags left unset or `false`. Assistant surfaces should appear and support read-only reports or forecasts along with preview-first mutations.
+
+## Deployment Variants
+
+Use separate Vercel deployments or projects for the two public-share modes.
+
+- Upwork review build: set `NEXT_PUBLIC_UPWORK_SAFE_MODE=true`, `DEMO_ASSISTANT_PRESET_ONLY=true`, and `NEXT_PUBLIC_DEMO_ASSISTANT_PRESET_ONLY=true`. Leave direct-contact metadata such as `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_LINKEDIN_URL`, and `NEXT_PUBLIC_WEBSITE_URL` empty unless Upwork policy allows the specific context.
+- General portfolio build: set `NEXT_PUBLIC_UPWORK_SAFE_MODE=false`. Contact metadata can be configured, and free chat can be enabled only after assistant runtime credentials and smoke checks pass.
+- Assistant readiness: do not treat either deployment as assistant-ready until the bubble open/close flow, compact/sidebar/fullscreen modes, preset-only behavior, and `/api/copilotkit` response path are smoke-checked on that deployment.
 
 ## Public Smoke Check
 
