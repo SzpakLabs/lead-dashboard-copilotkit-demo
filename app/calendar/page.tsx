@@ -9,6 +9,7 @@ import {
   RotateCcw
 } from "lucide-react";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/dashboard/app-shell";
 import { EmptyDatabasePage } from "@/components/dashboard/database-states";
@@ -44,6 +45,11 @@ import {
   type LeadStatus
 } from "@/lib/domain/leads/status";
 import { getWorkspaceSourceDefinitions } from "@/lib/domain/sources/manage-sources";
+import {
+  readWorkspacePreferencesCookie,
+  workspacePreferencesCookieName,
+  type WorkspacePreferences
+} from "@/lib/settings/workspace-preferences";
 import { cn } from "@/lib/utils";
 import { and, asc, desc, eq, isNull } from "drizzle-orm";
 import { isEmptyDatabaseError } from "@/lib/db/bootstrap-state";
@@ -51,6 +57,7 @@ import { isEmptyDatabaseError } from "@/lib/db/bootstrap-state";
 export const dynamic = "force-dynamic";
 
 type CalendarScope = "month" | "week" | "day";
+type CalendarWeekStartsOn = WorkspacePreferences["calendarWeekStartsOn"];
 
 type PageProps = {
   searchParams: Promise<{ date?: string; leadId?: string; scope?: string }>;
@@ -76,16 +83,23 @@ async function loadCalendarPage(searchParams: PageProps["searchParams"]) {
   try {
     const params = await searchParams;
     const assistantEnabled = isAssistantRuntimeConfigured();
+    const cookieStore = await cookies();
+    const workspacePreferences = readWorkspacePreferencesCookie(
+      cookieStore.get(workspacePreferencesCookieName)?.value
+    );
+    const weekStartsOn = workspacePreferences.calendarWeekStartsOn;
     const scope = parseScope(params.scope);
     const anchorDate = parseAnchorDate(params.date);
     const selectedLeadId = params.leadId ?? "";
     const allItems = await getCalendarItems();
-    const range = getCalendarRange(scope, anchorDate);
+    const range = getCalendarRange(scope, anchorDate, weekStartsOn);
     const scopedItems = allItems.filter((item) =>
       isInRange(item.startsAt, range.start, range.end)
     );
     const boardDays =
-      scope === "month" ? getMonthGridDays(anchorDate) : getBoardDays(range);
+      scope === "month"
+        ? getMonthGridDays(anchorDate, weekStartsOn)
+        : getBoardDays(range);
     const boardStats = getBoardStats(scopedItems);
     const selectedLead = selectedLeadId
       ? await getPreviewData(selectedLeadId)
@@ -111,7 +125,8 @@ async function loadCalendarPage(searchParams: PageProps["searchParams"]) {
         selectedLead,
         selectedLeadId,
         sourceLabels,
-        sourceOptions
+        sourceOptions,
+        weekStartsOn
       }
     };
   } catch (error) {
@@ -140,7 +155,8 @@ function CalendarPageView({
   selectedLead,
   selectedLeadId,
   sourceLabels,
-  sourceOptions
+  sourceOptions,
+  weekStartsOn
 }: {
   assistantEnabled: boolean;
   anchorDate: Date;
@@ -153,6 +169,7 @@ function CalendarPageView({
   selectedLeadId: string;
   sourceLabels: Record<string, string>;
   sourceOptions: Array<{ value: string; label: string }>;
+  weekStartsOn: CalendarWeekStartsOn;
 }) {
   return (
     <AppShell
@@ -267,6 +284,7 @@ function CalendarPageView({
               days={boardDays}
               items={scopedItems}
               scope={scope}
+              weekStartsOn={weekStartsOn}
             />
           ) : (
             <AgendaBoard
@@ -300,16 +318,18 @@ function MonthBoard({
   anchorDate,
   days,
   items,
-  scope
+  scope,
+  weekStartsOn
 }: {
   anchorDate: Date;
   days: Date[];
   items: CalendarItem[];
   scope: CalendarScope;
+  weekStartsOn: CalendarWeekStartsOn;
 }) {
   return (
     <div className="ops-month-board" aria-label="Monthly schedule">
-      {weekDayLabels.map((label) => (
+      {getWeekDayLabels(weekStartsOn).map((label) => (
         <div key={label} className="ops-month-weekday">
           {label}
         </div>
@@ -492,7 +512,11 @@ function parseAnchorDate(value: string | undefined) {
   return Number.isNaN(parsed.getTime()) ? startOfUtcDay(new Date()) : parsed;
 }
 
-function getCalendarRange(scope: CalendarScope, anchorDate: Date) {
+function getCalendarRange(
+  scope: CalendarScope,
+  anchorDate: Date,
+  weekStartsOn: CalendarWeekStartsOn
+) {
   if (scope === "day") {
     const start = startOfUtcDay(anchorDate);
     const end = addUtcDays(start, 1);
@@ -505,7 +529,7 @@ function getCalendarRange(scope: CalendarScope, anchorDate: Date) {
   }
 
   if (scope === "week") {
-    const start = startOfUtcWeek(anchorDate);
+    const start = startOfUtcWeek(anchorDate, weekStartsOn);
     const end = addUtcDays(start, 7);
 
     return {
@@ -529,11 +553,17 @@ function getCalendarRange(scope: CalendarScope, anchorDate: Date) {
   };
 }
 
-function getMonthGridDays(anchorDate: Date) {
+function getMonthGridDays(
+  anchorDate: Date,
+  weekStartsOn: CalendarWeekStartsOn
+) {
   const startOfMonth = new Date(
     Date.UTC(anchorDate.getUTCFullYear(), anchorDate.getUTCMonth(), 1)
   );
-  const gridStart = addUtcDays(startOfMonth, -startOfMonth.getUTCDay());
+  const gridStart = addUtcDays(
+    startOfMonth,
+    -getWeekdayOffset(startOfMonth, weekStartsOn)
+  );
 
   return Array.from({ length: 42 }, (_, index) => addUtcDays(gridStart, index));
 }
@@ -593,8 +623,11 @@ function getBoardStats(items: CalendarItem[]) {
   );
 }
 
-function startOfUtcWeek(value: Date) {
-  return addUtcDays(startOfUtcDay(value), -value.getUTCDay());
+function startOfUtcWeek(value: Date, weekStartsOn: CalendarWeekStartsOn) {
+  return addUtcDays(
+    startOfUtcDay(value),
+    -getWeekdayOffset(value, weekStartsOn)
+  );
 }
 
 function startOfUtcDay(value: Date) {
@@ -608,6 +641,12 @@ function addUtcDays(value: Date, days: number) {
   next.setUTCDate(next.getUTCDate() + days);
 
   return next;
+}
+
+function getWeekdayOffset(value: Date, weekStartsOn: CalendarWeekStartsOn) {
+  const sundayBasedDay = value.getUTCDay();
+
+  return weekStartsOn === "monday" ? (sundayBasedDay + 6) % 7 : sundayBasedDay;
 }
 
 function isInRange(value: Date, start: Date, end: Date) {
@@ -810,7 +849,13 @@ async function getLeadActivity(leadId: string) {
     .orderBy(desc(leadEvents.createdAt));
 }
 
-const weekDayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+function getWeekDayLabels(weekStartsOn: CalendarWeekStartsOn) {
+  const sundayFirst = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+  return weekStartsOn === "monday"
+    ? [...sundayFirst.slice(1), sundayFirst[0]]
+    : sundayFirst;
+}
 
 const monthFormatter = new Intl.DateTimeFormat("en-US", {
   month: "long",
