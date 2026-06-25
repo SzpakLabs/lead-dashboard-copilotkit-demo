@@ -67,14 +67,53 @@ Use separate Vercel deployments or projects for the two public-share modes.
 - General portfolio build: set `NEXT_PUBLIC_UPWORK_SAFE_MODE=false`. Contact metadata can be configured, and free chat can be enabled only after assistant runtime credentials and smoke checks pass.
 - Assistant readiness: do not treat either deployment as assistant-ready until the bubble open/close flow, compact/sidebar/fullscreen modes, preset-only behavior, and `/api/copilotkit` response path are smoke-checked on that deployment.
 
+Current public variant URLs:
+
+- General portfolio: `https://lead-dashboard-portfolio.vercel.app/`
+- Upwork-safe review: `https://lead-dashboard-upwork.vercel.app/`
+
+Deploy both variants from the repo root:
+
+```sh
+bun run deploy:variants
+```
+
+Deploy one variant:
+
+```sh
+bun run deploy:portfolio
+bun run deploy:upwork
+```
+
+The deploy script uses Vercel per-deployment `--build-env` and `--env` overrides, then aliases the deployments to the public variant URLs above. The linked Vercel project currently has SSO deployment protection disabled so these variant URLs are publicly reachable for review.
+
+## Demo Assets
+
+Install the Chromium browser cache once on a fresh machine:
+
+```sh
+bun run capture:install-browsers
+```
+
+Capture screenshots and a short desktop tour video:
+
+```sh
+bun run capture:assets -- --base-url https://lead-dashboard-portfolio.vercel.app --video
+```
+
+Artifacts are written under `.tmp/demo-assets/<timestamp>/` by default. The capture script covers Console, Calendar month/week, Settings Workspace/Sources/Help/About, search overlay, lead preview, New intake, desktop screenshots, mobile screenshots, and an optional desktop `.webm` tour.
+
 ## Public Smoke Check
 
 Use the live public demo for share-readiness checks:
 
 ```sh
-curl -I https://lead-dashboard-rosy.vercel.app/
-curl -I https://lead-dashboard-rosy.vercel.app/calendar
-curl -I https://lead-dashboard-rosy.vercel.app/settings
+curl -I https://lead-dashboard-portfolio.vercel.app/
+curl -I https://lead-dashboard-portfolio.vercel.app/calendar
+curl -I https://lead-dashboard-portfolio.vercel.app/settings
+curl -I https://lead-dashboard-upwork.vercel.app/
+curl -I https://lead-dashboard-upwork.vercel.app/calendar
+curl -I https://lead-dashboard-upwork.vercel.app/settings
 ```
 
 Expected public smoke result: each route returns an HTTP success response and no secrets or private env values are exposed in the UI or docs.

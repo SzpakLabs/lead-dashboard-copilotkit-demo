@@ -4,7 +4,9 @@ AI-assisted lead operations demo for turning messy inbound requests into structu
 
 ## Live Demo
 
-https://lead-dashboard-rosy.vercel.app/
+- General portfolio: https://lead-dashboard-portfolio.vercel.app/
+- Upwork-safe review: https://lead-dashboard-upwork.vercel.app/
+- Legacy public alias: https://lead-dashboard-rosy.vercel.app/
 
 ## Problem
 
@@ -82,14 +84,17 @@ When credentials are missing, the demo should be presented as assistant-off rath
 
 ## Deployment Notes
 
-The primary share artifact is the live public demo:
+The primary share artifacts are the two public Vercel variants:
 
-https://lead-dashboard-rosy.vercel.app/
+- General portfolio: https://lead-dashboard-portfolio.vercel.app/
+- Upwork-safe review: https://lead-dashboard-upwork.vercel.app/
 
 - Public demo: controlled hosted portfolio deployment, not a production SaaS app
 - Local development path: developer setup for running and reseeding the app locally
 - Optional assistant env surface: `LEAD_ASSISTANT_ENABLED`, `COPILOTKIT_MODEL`, `OPENAI_API_KEY`, `COPILOTKIT_PROVIDER_API_KEY`, `COPILOTKIT_TELEMETRY_DISABLED`
 - Secrets are intentionally not exposed in this repo or in the public demo docs
+- Variant deploy command: `bun run deploy:variants`
+- Screenshot/video capture command: `bun run capture:assets -- --base-url https://lead-dashboard-portfolio.vercel.app --video`
 
 Public smoke checks for `/`, `/calendar`, and `/settings` are recorded in `.planning/phases/03-portfolio-packaging-and-deployment/03-VERIFICATION.md`.
 
