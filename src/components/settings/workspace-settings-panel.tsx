@@ -6,7 +6,9 @@ import { Input } from "@/components/ui/input";
 import {
   readWorkspacePreferences,
   serializeWorkspacePreferences,
+  serializeWorkspacePreferencesCookie,
   workspaceDefaults,
+  workspacePreferencesCookieName,
   workspacePreferencesStorageKey,
   type WorkspacePreferences
 } from "@/lib/settings/workspace-preferences";
@@ -47,6 +49,7 @@ export function WorkspaceSettingsPanel({
 
   function resetPreferences() {
     window.localStorage.removeItem(workspacePreferencesStorageKey);
+    document.cookie = `${workspacePreferencesCookieName}=; Max-Age=0; Path=/; SameSite=Lax`;
     window.dispatchEvent(new Event("leadops-workspace-preferences-change"));
     setResetNotice("Reset to demo defaults for this browser.");
   }
@@ -258,6 +261,9 @@ function persistWorkspacePreferences(preferences: WorkspacePreferences) {
     workspacePreferencesStorageKey,
     serializeWorkspacePreferences(preferences)
   );
+  document.cookie = `${workspacePreferencesCookieName}=${serializeWorkspacePreferencesCookie(
+    preferences
+  )}; Max-Age=31536000; Path=/; SameSite=Lax`;
   window.dispatchEvent(new Event("leadops-workspace-preferences-change"));
 }
 

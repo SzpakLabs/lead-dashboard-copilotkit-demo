@@ -3,7 +3,9 @@
 import { useSyncExternalStore, useEffect } from "react";
 import {
   readWorkspacePreferences,
+  serializeWorkspacePreferencesCookie,
   workspaceDefaults,
+  workspacePreferencesCookieName,
   workspacePreferencesStorageKey,
   type WorkspacePreferences
 } from "@/lib/settings/workspace-preferences";
@@ -63,6 +65,12 @@ export function WorkspaceEffects() {
     const accent = businessTypeAccents[prefs.businessType];
     document.documentElement.style.setProperty("--ops-accent", accent);
   }, [prefs.businessType]);
+
+  useEffect(() => {
+    document.cookie = `${workspacePreferencesCookieName}=${serializeWorkspacePreferencesCookie(
+      prefs
+    )}; Max-Age=31536000; Path=/; SameSite=Lax`;
+  }, [prefs]);
 
   return null;
 }
