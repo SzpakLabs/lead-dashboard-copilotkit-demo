@@ -1,4 +1,4 @@
-import { Bot, CalendarDays, LayoutDashboard, Settings2 } from "lucide-react";
+import { CalendarDays, LayoutDashboard, Settings2 } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ChatManager } from "@/components/assistant/chat-manager";
@@ -100,12 +100,6 @@ export function AppShell({
             <h1>{title}</h1>
             <WorkspaceHeaderLine />
           </div>
-          {assistantEnabled ? (
-            <span className="ops-assistant-state">
-              <Bot className="size-4" />
-              Assistant
-            </span>
-          ) : null}
         </div>
 
         <nav className="ops-primary-nav" aria-label="Primary">
