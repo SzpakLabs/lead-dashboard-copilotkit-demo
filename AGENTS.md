@@ -56,6 +56,22 @@ Allowed examples:
 - `Test User`
 - `Maria Test`
 
+## Project Brief (Resume Protocol)
+
+A persistent project brief lives at `/Users/macos/Artem_KB/02_PROJECTS/lead-dashboard/BRIEF.md`.
+
+When resuming work on this project (user says "resume", "continue", "продолжай", or references lead-dashboard by name):
+
+1. Read the project brief: `/Users/macos/Artem_KB/02_PROJECTS/lead-dashboard/BRIEF.md`
+2. Read `.kiro/specs/README.md` for active spec
+3. Read `.planning/STATE.md` for GSD state
+4. Run `git log --oneline -10` for recent changes
+5. Summarize: what was done, what's next, ask to continue or redirect
+
+Do not skip the brief. It contains session history, key decisions, architecture summary, and pending actions that prevent re-discovering known context.
+
+After each meaningful session, update the brief's Session History table and Pending Actions.
+
 ## GSD Project Context
 
 - Project context lives in `.planning/PROJECT.md`.
