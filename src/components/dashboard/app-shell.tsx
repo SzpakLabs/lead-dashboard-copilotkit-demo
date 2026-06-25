@@ -1,7 +1,7 @@
 import { Bot, CalendarDays, LayoutDashboard, Settings2 } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { AssistantPanel } from "@/components/assistant/assistant-panel";
+import { ChatManager } from "@/components/assistant/chat-manager";
 import {
   AssistantRouteContext,
   type AssistantPageContext
@@ -83,7 +83,7 @@ export function AppShell({
             activeSection={activeSection}
             pageContext={assistantContext}
           />
-          <AssistantPanel
+          <ChatManager
             activeSection={activeSection}
             pageContext={assistantContext}
           />
